@@ -1,0 +1,140 @@
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace BattleChronicles.Models
+{
+    public class CharacterItem : ObservableObject
+    {
+        private string _name;
+        public string Name 
+        {
+            get { return _name; }
+            set { SetProperty(ref _name, value); }
+        }
+
+        private int? _initiative;
+        public int? Initiative
+        {
+            get { return _initiative; }
+            set
+            {
+                if (!(value is null))
+                {
+                    SetProperty(ref _initiative, value);
+                    InitiativeChanged?.Invoke(this, EventArgs.Empty);
+                }
+            }
+        }
+
+        private string _ac;
+        public string AC
+        {
+            get { return _ac; }
+            set { SetProperty(ref _ac, value); }
+        }
+
+        private int _hp;
+        public int HP
+        {
+            get { return _hp; }   
+            set { SetProperty(ref _hp, value); }
+        }
+
+        private int _maxHP;
+        public int MaxHP
+        {
+            get { return _maxHP; }
+            set { SetProperty(ref _maxHP, value); }
+        }
+
+        public int _tempHP;
+        public int TempHP
+        {
+            get { return _tempHP; }
+            set { SetProperty(ref _tempHP, value); }
+        }
+
+        private string _note;
+        public string Note
+        {
+            get { return _note; }
+            set { SetProperty(ref _note, value); }
+        }
+
+        private bool _isHero;
+        public bool IsHero
+        {
+            get { return _isHero; }
+            set { SetProperty(ref _isHero, value); }
+        }
+
+        private string _editString;
+        public string EditString
+        {
+            get { return _editString; }
+            set { SetProperty(ref _editString, value); }
+        }
+
+        public event EventHandler InitiativeChanged;
+
+        public CharacterItem(string name, int hp, string ac, bool isHero = false)
+        {
+            Name = string.IsNullOrEmpty(name) ? "Персонаж" : name;
+            Initiative = 0;
+            AC = ac;
+            HP = hp;
+            MaxHP = hp;
+            TempHP = 0;
+            IsHero = isHero;
+            Note = string.Empty;
+            EditString = string.Empty;
+        }
+
+        public void Damage()
+        {
+            int val = getIntFromEditAndClear();
+            if (TempHP > 0)
+            {
+                if (val < TempHP) TempHP -= val;
+                else
+                {
+                    val -= TempHP;
+                    TempHP = 0;
+                    HP -= val;
+                }
+            }
+            else HP -= val;
+            if (HP < 0 && MaxHP + HP > 0) HP = 0;
+        }
+
+        public void Heal()
+        {
+            int val = getIntFromEditAndClear();
+            HP = HP + val > MaxHP ? MaxHP : HP + val;
+        }
+
+        public void SetTempHP()
+        {
+            int val = getIntFromEditAndClear();
+            TempHP = val;
+        }
+
+        public void SetNote()
+        {
+            Note = EditString;
+            EditString = string.Empty;
+        }
+
+        private int getIntFromEditAndClear()
+        {
+            bool correct = Int32.TryParse(EditString, out int val);
+            val = correct ? val : 0;
+            EditString = string.Empty;
+            return val;
+        }
+    }
+}

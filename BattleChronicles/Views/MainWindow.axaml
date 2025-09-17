@@ -1,0 +1,221 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:BattleChronicles.ViewModels"
+        xmlns:model="using:BattleChronicles.Models"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="400" d:DesignHeight="500"
+        Width="400" Height="500"
+        x:Class="BattleChronicles.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Icon="/Assets/avalonia-logo.ico"
+        Title="BattleChronicles">
+
+        <!-- This only sets the DataContext for the previewer in an IDE,
+             to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
+    <!--Design.DataContext>
+        <vm:MainWindowViewModel/>
+    </Design.DataContext-->
+  
+  
+  <DockPanel LastChildFill="True" Background="#FF202020">
+    <Button DockPanel.Dock="Bottom" 
+            Content="+" 
+            Margin="10 5"
+            HorizontalAlignment="Stretch"
+            HorizontalContentAlignment="Center">
+      <Button.Flyout>
+        <Flyout Placement="Top">
+          <Grid ColumnDefinitions="*, *"
+                RowDefinitions="Auto, Auto, Auto, Auto, Auto"
+                Width="350">
+            <CheckBox Content="Герой" IsChecked="{Binding NewIsHero}"
+                      Grid.Row="0" Grid.Column="0"/>
+            <TextBlock Text="Имя"
+                       Grid.Row="1" Grid.Column="0"/>
+            <TextBox Text="{Binding NewName}"
+                     Grid.Row="1" Grid.Column="1"/>
+            <TextBlock Text="ХП"
+                       Grid.Row="2" Grid.Column="0"/>
+            <NumericUpDown Value="{Binding NewHP, TargetNullValue='0', UpdateSourceTrigger=LostFocus}" 
+                           Minimum="0" Maximum="1000"
+                           Increment="1"
+                           FormatString="N0"
+                           ParsingNumberStyle="Integer"
+                           Grid.Row="2" Grid.Column="1"/>
+            <TextBlock Text="КД"
+                       Grid.Row="3" Grid.Column="0"/>
+            <TextBox Text="{Binding NewAC}"
+                     Grid.Row="3" Grid.Column="1"/>
+            <Button Content="Добавить"
+                    Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2"
+                    Command="{Binding AddCharacter}"/>
+            </Grid>
+        </Flyout>
+      </Button.Flyout>   
+    </Button>
+    <Grid DockPanel.Dock="Top" 
+          ColumnDefinitions="30, *"
+          Margin="10 5">
+      <Button ToolTip.Tip="Ввести инициативу"
+              Grid.Column="0"
+              HorizontalAlignment="Stretch"
+              HorizontalContentAlignment="Center"
+              Height="35" Width="35">
+        <Rectangle Height="30" Width="30" Fill="{StaticResource fight}"/>
+      </Button>
+    </Grid>
+    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                  Margin="5">
+      <ItemsControl ItemsSource="{Binding CharactersList}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <StackPanel Orientation="Vertical"/>
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.Styles>
+          <Style Selector="Border">
+            <Setter Property="Background" Value="#FF303030"/>
+          </Style>
+          <!-- Герои -->
+          <Style Selector="Border.hero">
+            <Setter Property="Background" Value="#FF505020"/>
+            <!--<Setter Property="BorderBrush" Value="DarkGoldenrod"/>
+            <Setter Property="BorderThickness" Value="2"/>-->
+          </Style>
+        </ItemsControl.Styles>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="{x:Type model:CharacterItem}">
+            <Border CornerRadius="10"
+                    Margin="5" Padding="10"
+                    Classes.hero="{Binding IsHero}">
+              <Grid ColumnDefinitions="35, Auto, *, 100, 35" RowDefinitions="Auto, Auto, Auto">
+                <TextBlock Grid.Column="0" Grid.Row="0" Grid.ColumnSpan="5"
+                           IsVisible="{Binding Note, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                           Text="{Binding Note}"
+                           FontSize="9"
+                           HorizontalAlignment="Left"
+                           VerticalAlignment="Bottom"/>
+                <ProgressBar Grid.Column="0" Grid.Row="1" Grid.ColumnSpan="5"
+                             Margin="0 5"
+                             Minimum="0"
+                             Maximum="{Binding MaxHP}"
+                             Value="{Binding HP}"
+                             Height="10"
+                             Foreground="LimeGreen"
+                             Background="DarkRed"
+                             CornerRadius="4"/>
+                <Button Grid.Column="0" Grid.Row="2"
+                        ToolTip.Tip="Инициатива"
+                        Content="{Binding Initiative}">
+                  <Button.Flyout>
+                    <Flyout Placement="BottomEdgeAlignedLeft">
+                      <StackPanel Orientation="Vertical"
+                                  Width="150">
+                        <NumericUpDown Value="{Binding Initiative, TargetNullValue='0', UpdateSourceTrigger=LostFocus}"
+                                       HorizontalAlignment="Stretch"
+                                       VerticalAlignment="Center"
+                                       Increment="1"
+                                       FormatString="N0"
+                                       ParsingNumberStyle="Integer"
+                                       Minimum="0"
+                                       Maximum="30"/>
+                      
+                      </StackPanel>
+                    </Flyout>
+                  </Button.Flyout>
+                </Button>
+                <StackPanel Orientation="Vertical"
+                            Grid.Column="2" Grid.Row="2"
+                            VerticalAlignment="Center">
+                  <TextBlock 
+                           Text="{Binding Name}"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"/>
+                  <TextBlock Grid.ColumnSpan="5"
+                           Text="{Binding Note}"
+                           FontSize="9"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Top"
+                           IsVisible="{Binding Note, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                </StackPanel>
+                <Grid Grid.Column="1" Grid.Row="2"
+                      Margin="5" MinWidth="50"
+                      IsVisible="{Binding AC, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                  <Rectangle Height="30" Fill="{StaticResource shield}"/>
+                  <TextBlock Text="{Binding AC}"
+                              MaxWidth="30"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Center"/>
+                </Grid>
+                <StackPanel Grid.Column="3" Grid.Row="2"
+                            Orientation="Horizontal"
+                            HorizontalAlignment="Center">
+                  <TextBlock Text="{Binding HP}"
+                             FontSize="16"
+                             VerticalAlignment="Center"/>
+                  <TextBlock IsVisible="{Binding !!TempHP}"
+                             Foreground="#FF5555FF"
+                             FontSize="16"
+                             VerticalAlignment="Center"
+                             Text="{Binding TempHP, StringFormat=' ({0})'}">
+                  </TextBlock>
+                  <TextBlock Text="/"
+                             FontSize="14"
+                             VerticalAlignment="Center"/>
+                  <TextBlock Text="{Binding MaxHP}"
+                             FontSize="10"
+                             VerticalAlignment="Bottom"/>
+                </StackPanel>
+                <Button Grid.Column="4" Grid.Row="2"
+                        Width="35" Height="35"
+                        HorizontalContentAlignment="Center">
+                  <Rectangle Height="30" Width="30" Fill="{StaticResource fight}"/>
+                  <Button.Flyout>
+                    <Flyout Placement="RightEdgeAlignedTop">
+                      <StackPanel Orientation="Vertical"
+                                  Width="200">
+                        <TextBox Text="{Binding EditString}"
+                                 HorizontalAlignment="Stretch"/>
+                        <Grid ColumnDefinitions="*, 2*, *">
+                          <Button ToolTip.Tip="Лечение"
+                                  Grid.Column="0"
+                                  HorizontalAlignment="Stretch"
+                                  HorizontalContentAlignment="Center"
+                                  Command="{Binding Heal}">
+                            <Rectangle Height="30" Width="30" Fill="{StaticResource heal}"/>
+                          </Button>
+                          <Button ToolTip.Tip="Урон"
+                                  Grid.Column="1"
+                                  HorizontalAlignment="Stretch"
+                                  HorizontalContentAlignment="Center"
+                                  Command="{Binding Damage}">
+                            <Rectangle Height="30" Width="30" Fill="{StaticResource damage}"/>
+                          </Button>
+                          <Button ToolTip.Tip="Временные ХП"
+                                  Grid.Column="2"
+                                  HorizontalAlignment="Stretch"
+                                  HorizontalContentAlignment="Center"
+                                  Command="{Binding SetTempHP}">
+                            <Rectangle Height="30" Width="30" Fill="{StaticResource temp}"/>
+                          </Button>
+                        </Grid>
+                        <Button Content="Примечание"
+                                Command="{Binding SetNote}"
+                                HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Center"/>
+                      </StackPanel>
+                    </Flyout>
+                  </Button.Flyout>
+                </Button>
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      
+    </ScrollViewer>
+  </DockPanel>
+    
+  
+</Window>

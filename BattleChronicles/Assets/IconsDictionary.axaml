@@ -1,0 +1,128 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Add Resources Here -->
+  <DrawingBrush x:Key="shield" Stretch="Uniform">
+    <DrawingBrush.Drawing>
+      <DrawingGroup>
+        <DrawingGroup.Children>
+          <GeometryDrawing Geometry="F1 M 252.401,474.173C 325.57,457.088 398.739,440.003 438.006,371.991C 477.272,303.98 482.636,185.042 488,66.1039L 252.482,32.1383L 16.8027,66.1039C 23.751,184.898 30.6993,303.691 69.9657,371.703C 109.232,439.714 180.817,456.944 252.401,474.173 Z ">
+            <GeometryDrawing.Pen>
+              <Pen Thickness="32" LineJoin="Round" Brush="#80FFFFFF"/>
+            </GeometryDrawing.Pen>
+          </GeometryDrawing>
+        </DrawingGroup.Children>
+      </DrawingGroup>
+    </DrawingBrush.Drawing>
+  </DrawingBrush>
+  <DrawingBrush x:Key="damage" Stretch="Uniform">
+    <DrawingBrush.Drawing>
+      <DrawingGroup>
+        <DrawingGroup.Children>
+          <GeometryDrawing Geometry="F1 M 264.17,174.196C 264.17,174.196 130.17,78.5868 81.4434,198.196C 31.2728,321.349 264.17,430.196 264.17,430.196C 264.17,430.196 491.063,320.367 443.114,198.196C 396.17,78.5868 265.17,174.196 264.17,174.196 Z ">
+            <GeometryDrawing.Pen>
+              <Pen Thickness="32" LineJoin="Round" Brush="#FFFF5555"/>
+            </GeometryDrawing.Pen>
+          </GeometryDrawing>
+          <GeometryDrawing Brush="#FFFF5555" Geometry="F1 M 188.81,346.322L 303.275,225.849L 335.219,263.388L 188.81,346.322 Z ">
+            <GeometryDrawing.Pen>
+              <Pen Thickness="1" LineJoin="Round" Brush="#FFFF5555"/>
+            </GeometryDrawing.Pen>
+          </GeometryDrawing>
+          <GeometryDrawing Brush="#FFFF5555" Geometry="F1 M 322.582,236.222L 361.582,192.555L 380.811,216.547L 328.832,244.721L 322.582,236.222 Z ">
+            <GeometryDrawing.Pen>
+              <Pen Thickness="14" LineJoin="Round" Brush="#FFFF5555"/>
+            </GeometryDrawing.Pen>
+          </GeometryDrawing>
+          <GeometryDrawing Brush="#FFFF5555" Geometry="F1 M 314.835,245.975L 280.835,217.975L 313.168,191.641L 331.835,236.641L 366.168,264.975L 334.168,286.975L 314.835,245.975 Z ">
+            <GeometryDrawing.Pen>
+              <Pen Thickness="1" LineJoin="Round" Brush="#FFFF5555"/>
+            </GeometryDrawing.Pen>
+          </GeometryDrawing>
+        </DrawingGroup.Children>
+      </DrawingGroup>
+    </DrawingBrush.Drawing>
+
+  </DrawingBrush>
+  <DrawingBrush x:Key="heal" Stretch="Uniform">
+    <DrawingBrush.Drawing>
+      <DrawingGroup>
+        <DrawingGroup.Children>
+          <GeometryDrawing Geometry="F1 M 264.17,174.196C 264.17,174.196 130.17,78.5868 81.4434,198.196C 31.2728,321.349 264.17,430.196 264.17,430.196C 264.17,430.196 491.063,320.367 443.114,198.196C 396.17,78.5868 265.17,174.196 264.17,174.196 Z ">
+            <GeometryDrawing.Pen>
+              <Pen Thickness="32" LineJoin="Round" Brush="#FF55FF55"/>
+            </GeometryDrawing.Pen>
+          </GeometryDrawing>
+          <GeometryDrawing Geometry="F1 M 167.749,322.196L 247.749,322.196">
+            <GeometryDrawing.Pen>
+              <Pen Thickness="32" LineJoin="Round" Brush="#FF55FF55"/>
+            </GeometryDrawing.Pen>
+          </GeometryDrawing>
+          <GeometryDrawing Geometry="F1 M 207.749,281.524L 207.749,362.524">
+            <GeometryDrawing.Pen>
+              <Pen Thickness="32" LineJoin="Round" Brush="#FF55FF55"/>
+            </GeometryDrawing.Pen>
+          </GeometryDrawing>
+          <GeometryDrawing Geometry="F1 M 271.53,255.775L 396.17,255.775">
+            <GeometryDrawing.Pen>
+              <Pen Thickness="32" LineJoin="Round" Brush="#FF55FF55"/>
+            </GeometryDrawing.Pen>
+          </GeometryDrawing>
+          <GeometryDrawing Brush="#FF55FF55" Geometry="F1 M 332.219,192.349L 332.219,319.682">
+            <GeometryDrawing.Pen>
+              <Pen Thickness="32" LineJoin="Round" Brush="#FF55FF55"/>
+            </GeometryDrawing.Pen>
+          </GeometryDrawing>
+        </DrawingGroup.Children>
+      </DrawingGroup>
+    </DrawingBrush.Drawing>
+  </DrawingBrush>
+  <DrawingBrush x:Key="temp" Stretch="Uniform">
+    <DrawingBrush.Drawing>
+      <DrawingGroup>
+        <DrawingGroup.Children>
+          <GeometryDrawing Geometry="F1 M 264.17,174.196C 264.17,174.196 130.17,78.5868 81.4434,198.196C 31.2728,321.349 264.17,430.196 264.17,430.196C 264.17,430.196 491.063,320.367 443.114,198.196C 396.17,78.5868 265.17,174.196 264.17,174.196 Z ">
+            <GeometryDrawing.Pen>
+              <Pen Thickness="32" LineJoin="Round" Brush="#FF5555FF"/>
+            </GeometryDrawing.Pen>
+          </GeometryDrawing>
+          <GeometryDrawing Brush="#FF5555FF" Geometry="F1 M 264.904,283.075C 235.651,266.738 218.509,240.37 219.326,203.971L 310.754,203.918C 312.93,241.23 298.236,264.158 264.904,283.075 Z ">
+            <GeometryDrawing.Pen>
+              <Pen Thickness="10" LineJoin="Round" Brush="#FF5555FF"/>
+            </GeometryDrawing.Pen>
+          </GeometryDrawing>
+          <GeometryDrawing Geometry="F1 M 264.618,282.186C 293.87,298.523 311.013,324.891 310.196,361.29L 218.768,361.343C 216.592,324.031 231.286,301.102 264.618,282.186 Z ">
+            <GeometryDrawing.Pen>
+              <Pen Thickness="10" LineJoin="Round" Brush="#FF5555FF"/>
+            </GeometryDrawing.Pen>
+          </GeometryDrawing>
+        </DrawingGroup.Children>
+      </DrawingGroup>
+    </DrawingBrush.Drawing>
+  </DrawingBrush>
+  <DrawingBrush x:Key="fight" Stretch="Uniform">
+    <DrawingBrush.Drawing>
+      <DrawingGroup>
+        <DrawingGroup.Children>
+          <GeometryDrawing Brush="#FFFFFFFF" Geometry="F1 M 188.81,346.322L 303.275,225.849L 335.219,263.388L 188.81,346.322 Z ">
+            <GeometryDrawing.Pen>
+              <Pen Thickness="1" LineJoin="Round" Brush="#FFFFFFFF"/>
+            </GeometryDrawing.Pen>
+          </GeometryDrawing>
+          <GeometryDrawing Brush="#FFFFFFFF" Geometry="F1 M 322.582,236.222L 361.582,192.555L 380.811,216.547L 328.832,244.721L 322.582,236.222 Z ">
+            <GeometryDrawing.Pen>
+              <Pen Thickness="14" LineJoin="Round" Brush="#FFFFFFFF"/>
+            </GeometryDrawing.Pen>
+          </GeometryDrawing>
+          <GeometryDrawing Brush="#FFFFFFFF" Geometry="F1 M 314.835,245.975L 280.835,217.975L 313.168,191.641L 331.835,236.641L 366.168,264.975L 334.168,286.975L 314.835,245.975 Z ">
+            <GeometryDrawing.Pen>
+              <Pen Thickness="1" LineJoin="Round" Brush="#FFFFFFFF"/>
+            </GeometryDrawing.Pen>
+          </GeometryDrawing>
+        </DrawingGroup.Children>
+      </DrawingGroup>
+    </DrawingBrush.Drawing>
+
+  </DrawingBrush>
+
+
+</ResourceDictionary>
