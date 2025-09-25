@@ -1,4 +1,6 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+﻿using Avalonia.Controls;
+using BattleChronicles.ViewModels;
+using CommunityToolkit.Mvvm.ComponentModel;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -25,7 +27,7 @@ namespace BattleChronicles.Models
                 if (!(value is null))
                 {
                     SetProperty(ref _initiative, value);
-                    InitiativeChanged?.Invoke(this, EventArgs.Empty);
+                    InitiativeChangedEvent?.Invoke(this, EventArgs.Empty);
                 }
             }
         }
@@ -37,25 +39,25 @@ namespace BattleChronicles.Models
             set { SetProperty(ref _ac, value); }
         }
 
-        private int _hp;
-        public int HP
+        private int? _hp;
+        public int? HP
         {
             get { return _hp; }   
-            set { SetProperty(ref _hp, value); }
+            set { if (!(value is null)) SetProperty(ref _hp, value); }
         }
 
-        private int _maxHP;
-        public int MaxHP
+        private int? _maxHP;
+        public int? MaxHP
         {
             get { return _maxHP; }
-            set { SetProperty(ref _maxHP, value); }
+            set { if (!(value is null)) SetProperty(ref _maxHP, value); }
         }
 
-        public int _tempHP;
-        public int TempHP
+        public int? _tempHP;
+        public int? TempHP
         {
             get { return _tempHP; }
-            set { SetProperty(ref _tempHP, value); }
+            set { if (!(value is null)) SetProperty(ref _tempHP, value); }
         }
 
         private string _note;
@@ -79,7 +81,8 @@ namespace BattleChronicles.Models
             set { SetProperty(ref _editString, value); }
         }
 
-        public event EventHandler InitiativeChanged;
+        public event EventHandler InitiativeChangedEvent;
+        public event EventHandler DeleteCharacterItemEvent;
 
         public CharacterItem(string name, int hp, string ac, bool isHero = false)
         {
@@ -94,6 +97,11 @@ namespace BattleChronicles.Models
             EditString = string.Empty;
         }
 
+        public CharacterItem()
+        {
+
+        }
+
         public void Damage()
         {
             int val = getIntFromEditAndClear();
@@ -102,7 +110,7 @@ namespace BattleChronicles.Models
                 if (val < TempHP) TempHP -= val;
                 else
                 {
-                    val -= TempHP;
+                    val -= (int)TempHP;
                     TempHP = 0;
                     HP -= val;
                 }
@@ -127,6 +135,20 @@ namespace BattleChronicles.Models
         {
             Note = EditString;
             EditString = string.Empty;
+        }
+
+        public void Edit()
+        {
+            Window editCharacter = new EditCharacterWindow()
+            {
+                DataContext = this,
+                WindowStartupLocation = WindowStartupLocation.CenterScreen
+            };
+            editCharacter.Show();
+        }
+        public void Delete()
+        {
+            DeleteCharacterItemEvent?.Invoke(this, EventArgs.Empty);
         }
 
         private int getIntFromEditAndClear()

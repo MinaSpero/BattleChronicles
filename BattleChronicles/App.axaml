@@ -10,7 +10,25 @@
     </Application.DataTemplates>
   
     <Application.Styles>
-        <FluentTheme />
+      <FluentTheme/>
+      <Style Selector="Button">
+        <Setter Property="HorizontalContentAlignment" Value="Center"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+      </Style>
+      <Style Selector="TextBlock">
+        <Setter Property="VerticalAlignment" Value="Center"/>
+      </Style>
+      <Style Selector="TextBox">
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+      </Style>
+      <Style Selector="NumericUpDown">
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="Increment" Value="1"/>
+        <Setter Property="FormatString" Value="N0"/>
+        <Setter Property="ParsingNumberStyle" Value="Integer"/>
+      </Style>
     </Application.Styles>
 
   <Application.Resources>

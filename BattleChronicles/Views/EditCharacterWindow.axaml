@@ -1,0 +1,67 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="using:BattleChronicles.ViewModels"
+        xmlns:model="using:BattleChronicles.Models"
+        mc:Ignorable="d" d:DesignWidth="500" d:DesignHeight="300"
+        Width="500" Height="300"
+        x:Class="BattleChronicles.EditCharacterWindow"
+        x:DataType="model:CharacterItem"
+        Title="Редактировать персонажа"
+        Background="#FF202020">
+  <Grid RowDefinitions="Auto, Auto, Auto, Auto, Auto, Auto, Auto"
+        ColumnDefinitions="*, 2*"
+        Margin="10"
+        ScrollViewer.VerticalScrollBarVisibility="Auto">
+    <TextBlock Text="Имя"
+               Grid.Row="0"
+               Grid.Column="0"/>
+    <TextBox Text="{Binding Name}"
+             Grid.Row="0"
+             Grid.Column="1"/>
+    <TextBlock Text="Герой"
+               Grid.Row="1"
+               Grid.Column="0"/>
+    <CheckBox IsChecked="{Binding IsHero}"
+              Grid.Row="1"
+              Grid.Column="1"/>
+    <TextBlock Text="Примечание"
+               Grid.Row="2"
+               Grid.Column="0"/>
+    <TextBox Text="{Binding Note}"
+             Grid.Row="2"
+             Grid.Column="1"
+             Margin="0 0 0 20"/>
+    <TextBlock Text="Здоровье (макс)"
+               Grid.Row="3"
+               Grid.Column="0"/>
+    <NumericUpDown Value="{Binding MaxHP, TargetNullValue='0'}"
+                   Grid.Row="3"
+                   Grid.Column="1"
+                   Minimum="0"
+                   Maximum="1000"/>
+    <TextBlock Text="Здоровье (текущее)"
+               Grid.Row="4"
+               Grid.Column="0"/>
+    <NumericUpDown Value="{Binding HP, TargetNullValue='0'}"
+                   Grid.Row="4"
+                   Grid.Column="1"
+                   Minimum="0"
+                   Maximum="{Binding MaxHP}"/>
+    <TextBlock Text="Здоровье (временное)"
+               Grid.Row="5"
+               Grid.Column="0"/>
+    <NumericUpDown Value="{Binding TempHP, TargetNullValue='0'}"
+                   Grid.Row="5"
+                   Grid.Column="1"
+                   Minimum="0"
+                   Maximum="1000"/>
+    <TextBlock Text="КД"
+               Grid.Row="6"
+               Grid.Column="0"/>
+    <TextBox Text="{Binding AC}"
+             Grid.Row="6"
+             Grid.Column="1"/>
+  </Grid>
+</Window>
