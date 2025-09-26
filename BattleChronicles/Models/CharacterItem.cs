@@ -67,6 +67,13 @@ namespace BattleChronicles.Models
             set { SetProperty(ref _note, value); }
         }
 
+        private string _description;
+        public string Description
+        {
+            get { return _description; }
+            set { SetProperty(ref _description, value); }
+        }
+
         private bool _isHero;
         public bool IsHero
         {
@@ -79,6 +86,12 @@ namespace BattleChronicles.Models
         {
             get { return _editString; }
             set { SetProperty(ref _editString, value); }
+        }
+        private string _lastCalc;
+        public string LastCalc
+        {
+            get { return _lastCalc; }
+            set { SetProperty(ref _lastCalc, value); }
         }
 
         public event EventHandler InitiativeChangedEvent;
@@ -94,7 +107,9 @@ namespace BattleChronicles.Models
             TempHP = 0;
             IsHero = isHero;
             Note = string.Empty;
+            Description = string.Empty;
             EditString = string.Empty;
+            LastCalc = string.Empty;
         }
 
         public CharacterItem()
@@ -105,6 +120,7 @@ namespace BattleChronicles.Models
         public void Damage()
         {
             int val = getIntFromEditAndClear();
+            LastCalc = "Урон:\n" + LastCalc;
             if (TempHP > 0)
             {
                 if (val < TempHP) TempHP -= val;
@@ -122,12 +138,14 @@ namespace BattleChronicles.Models
         public void Heal()
         {
             int val = getIntFromEditAndClear();
+            LastCalc = "Лечение:\n" + LastCalc;
             HP = HP + val > MaxHP ? MaxHP : HP + val;
         }
 
         public void SetTempHP()
         {
             int val = getIntFromEditAndClear();
+            LastCalc = "Временные ХП:\n" + LastCalc;
             TempHP = val;
         }
 
@@ -153,8 +171,8 @@ namespace BattleChronicles.Models
 
         private int getIntFromEditAndClear()
         {
-            bool correct = Int32.TryParse(EditString, out int val);
-            val = correct ? val : 0;
+            int val = DamageParser.Parse(EditString, out string log);
+            LastCalc = log;
             EditString = string.Empty;
             return val;
         }

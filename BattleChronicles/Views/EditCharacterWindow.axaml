@@ -4,13 +4,13 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="using:BattleChronicles.ViewModels"
         xmlns:model="using:BattleChronicles.Models"
-        mc:Ignorable="d" d:DesignWidth="500" d:DesignHeight="300"
-        Width="500" Height="300"
+        mc:Ignorable="d" d:DesignWidth="500" d:DesignHeight="400"
+        Width="500" Height="400"
         x:Class="BattleChronicles.EditCharacterWindow"
         x:DataType="model:CharacterItem"
         Title="Редактировать персонажа"
         Background="#FF202020">
-  <Grid RowDefinitions="Auto, Auto, Auto, Auto, Auto, Auto, Auto"
+  <Grid RowDefinitions="Auto, Auto, Auto, Auto, Auto, Auto, Auto, *"
         ColumnDefinitions="*, 2*"
         Margin="10"
         ScrollViewer.VerticalScrollBarVisibility="Auto">
@@ -63,5 +63,16 @@
     <TextBox Text="{Binding AC}"
              Grid.Row="6"
              Grid.Column="1"/>
+    <TextBlock Text="Описание"
+               Grid.Row="7"
+               Grid.Column="0"/>
+    <TextBox Text="{Binding Description}"
+             Grid.Row="7"
+             Grid.Column="1"
+             VerticalAlignment="Stretch"
+             VerticalContentAlignment="Top"
+             AcceptsReturn="True"
+             TextWrapping="Wrap"
+             ScrollViewer.VerticalScrollBarVisibility="Auto"/>
   </Grid>
 </Window>

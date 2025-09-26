@@ -78,7 +78,7 @@ namespace BattleChronicles.ViewModels
             CharacterItem character = new CharacterItem(NewName, (int)NewHP, NewAC, NewIsHero);
             character.InitiativeChangedEvent += sortCharactersToInit;
             character.DeleteCharacterItemEvent += deleteCharacterItem;
-            CharactersList.Insert(0, character);
+            CharactersList.Add(character);
 
             if (NewIsHero)
             {
@@ -108,7 +108,9 @@ namespace BattleChronicles.ViewModels
             foreach (var character in CharactersList)
             {
                 character.HP = character.MaxHP;
+                character.TempHP = 0;
             }
+            ResetFight();
         }
 
         public void ResetFight()
@@ -117,6 +119,7 @@ namespace BattleChronicles.ViewModels
             foreach (var character in CharactersList.ToList())
             {
                 character.Initiative = 0;
+                character.LastCalc = String.Empty;
             }
         }
 

@@ -6,10 +6,11 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d" d:DesignWidth="400" d:DesignHeight="500"
         Width="400" Height="500"
+        MinWidth="300" MinHeight="300"
         x:Class="BattleChronicles.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Icon="/Assets/logo.ico"
-        Title="BattleChronicles"
+        Title="BattleChronicles v0.1.1"
         Background="#FF202020">
 
         <!-- This only sets the DataContext for the previewer in an IDE,
@@ -22,27 +23,28 @@
   <DockPanel LastChildFill="True">
     <DockPanel DockPanel.Dock="Bottom">
       <Button DockPanel.Dock="Right"
-              ToolTip.Tip="Открыть сохраненную партию"
-              Command="{Binding OpenParty}"
-              Margin="0 0 5 0">
-        <PathIcon Height="20" Width="20"
-                  Data="{StaticResource folder_open_regular}"
-                  Foreground="LightBlue"/>
-      </Button>
-      <Button DockPanel.Dock="Right"
               ToolTip.Tip="Сохранить партию"
               Command="{Binding SaveParty}"
-              Margin="0 0 5 0">
+              Margin="5 0">
         <PathIcon Height="20" Width="20"
                   Data="{StaticResource save_regular}"
                   Foreground="LightBlue"/>
       </Button>
+      <Button DockPanel.Dock="Left"
+              ToolTip.Tip="Открыть сохраненную партию"
+              Command="{Binding OpenParty}"
+              Margin="5 0">
+        <PathIcon Height="20" Width="20"
+                  Data="{StaticResource folder_open_regular}"
+                  Foreground="LightBlue"/>
+      </Button>
       <Button HorizontalAlignment="Stretch"
-              Margin="5">
+              Margin="0 5"
+              ToolTip.Tip="Добавить персонажа">
         <PathIcon Height="20" Width="20"
                   Data="{StaticResource add_circle_regular}"/>
         <Button.Flyout>
-          <Flyout Placement="TopEdgeAlignedLeft">
+          <Flyout Placement="Top">
             <Grid ColumnDefinitions="*, 2*"
                   RowDefinitions="Auto, Auto, Auto, Auto, Auto"
                   Width="350">
@@ -62,7 +64,9 @@
               <TextBox Text="{Binding NewAC}"
                        Grid.Row="3" Grid.Column="1"/>
               <Button Content="Добавить"
+                      HorizontalAlignment="Stretch"
                       Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2"
+                      Margin="5"
                       Command="{Binding AddCharacter}"/>
               </Grid>
           </Flyout>
@@ -79,7 +83,8 @@
         <Button ToolTip.Tip="Удалить всех врагов"
                 Command="{Binding DeleteAllEnemies}"
                 Height="35" Width="35">
-          <PathIcon Height="20" Width="20"
+          <PathIcon Height="15" Width="15"
+                    Foreground="LightCoral"
                   Data="{StaticResource dismiss_regular}"/>
         </Button>
         <Button ToolTip.Tip="Сбросить раунды"
@@ -112,6 +117,7 @@
                 Command="{Binding HealAll}"
                 Height="35" Width="35">
           <PathIcon Height="20" Width="20"
+                    Foreground="LightGreen"
                   Data="{StaticResource heart_regular}"/>
         </Button>
         
@@ -135,7 +141,7 @@
           </Style>
           <!-- Герои -->
           <Style Selector="Border.hero">
-            <Setter Property="Background" Value="#FF505020"/>
+            <Setter Property="Background" Value="#FF5A441A"/>
           </Style>
         </ListBox.Styles>
         <ListBox.ItemTemplate>
@@ -157,14 +163,14 @@
                   </MenuItem>
                 </ContextMenu>
               </Border.ContextMenu>
-              <Grid ColumnDefinitions="35, Auto, *, 100, 35" RowDefinitions="Auto, Auto, Auto">
+              <Grid ColumnDefinitions="35, Auto, *, Auto, 100, 35" RowDefinitions="Auto, Auto, Auto">
                 <!--<TextBlock Grid.Column="0" Grid.Row="0" Grid.ColumnSpan="5"
                            IsVisible="{Binding Note, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                            Text="{Binding Note}"
                            FontSize="9"
                            HorizontalAlignment="Left"
                            VerticalAlignment="Bottom"/>-->
-                <ProgressBar Grid.Column="0" Grid.Row="1" Grid.ColumnSpan="5"
+                <ProgressBar Grid.Column="0" Grid.Row="1" Grid.ColumnSpan="6"
                              Margin="0 5"
                              Minimum="0"
                              Maximum="{Binding MaxHP}"
@@ -184,24 +190,10 @@
                                        HorizontalAlignment="Stretch"
                                        Minimum="0"
                                        Maximum="30"/>
-                      
                       </StackPanel>
                     </Flyout>
                   </Button.Flyout>
                 </Button>
-                <StackPanel Orientation="Vertical"
-                            Grid.Column="2" Grid.Row="2"
-                            VerticalAlignment="Center">
-                  <TextBlock 
-                           Text="{Binding Name}"
-                           HorizontalAlignment="Center"/>
-                  <TextBlock Grid.ColumnSpan="5"
-                           Text="{Binding Note}"
-                           FontSize="9"
-                           HorizontalAlignment="Center"
-                           VerticalAlignment="Top"
-                           IsVisible="{Binding Note, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
-                </StackPanel>
                 <Grid Grid.Column="1" Grid.Row="2"
                       Margin="5" Width="50"
                       IsVisible="{Binding AC, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
@@ -210,7 +202,28 @@
                   <TextBlock Text="{Binding AC}"
                               HorizontalAlignment="Center"/>
                 </Grid>
-                <StackPanel Grid.Column="3" Grid.Row="2"
+                <StackPanel Orientation="Vertical"
+                            Grid.Column="2" Grid.Row="2"
+                            VerticalAlignment="Center" MaxHeight="60">
+                  <TextBlock 
+                           Text="{Binding Name}"
+                           HorizontalAlignment="Center"
+                           TextWrapping="Wrap"/>
+                  <TextBlock Grid.ColumnSpan="5"
+                           Text="{Binding Note}"
+                           FontSize="9"
+                           TextWrapping="Wrap"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Top"
+                           IsVisible="{Binding Note, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                </StackPanel>
+                <PathIcon Grid.Column="3" Grid.Row="2"
+                          ToolTip.Tip="{Binding Description}"
+                          IsVisible="{Binding Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                          Height="20" Width="20"
+                          Foreground="#90FFFFFF"
+                          Data="{StaticResource book_regular}"/>
+                <StackPanel Grid.Column="4" Grid.Row="2"
                             Orientation="Horizontal"
                             HorizontalAlignment="Center">
                   <TextBlock Text="{Binding HP}"
@@ -226,14 +239,15 @@
                              FontSize="10"
                              VerticalAlignment="Bottom"/>
                 </StackPanel>
-                <Button Grid.Column="4" Grid.Row="2"
+                <Button Grid.Column="5" Grid.Row="2"
                         Width="35" Height="35"
                         HorizontalContentAlignment="Center">
                   <Rectangle Height="25" Width="25" Fill="{StaticResource fight}"/>
                   <Button.Flyout>
                     <Flyout Placement="RightEdgeAlignedTop">
                       <StackPanel Orientation="Vertical"
-                                  Width="200">
+                                  Width="200"
+                                  Spacing="2">
                         <TextBox Text="{Binding EditString}"
                                  HorizontalAlignment="Stretch"/>
                         <Grid ColumnDefinitions="*, 2*, *">
@@ -246,7 +260,8 @@
                           <Button ToolTip.Tip="Урон"
                                   Grid.Column="1"
                                   HorizontalAlignment="Stretch"
-                                  Command="{Binding Damage}">
+                                  Command="{Binding Damage}"
+                                  Margin="2 0">
                             <Rectangle Height="30" Width="30" Fill="{StaticResource damage}"/>
                           </Button>
                           <Button ToolTip.Tip="Временные ХП"
@@ -259,6 +274,10 @@
                         <Button Content="Примечание"
                                 Command="{Binding SetNote}"
                                 HorizontalAlignment="Stretch"/>
+                        <TextBlock Text="{Binding LastCalc}"
+                                   IsVisible="{Binding LastCalc, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                   FontSize="10"
+                                   FontStyle="Italic"/>
                       </StackPanel>
                     </Flyout>
                   </Button.Flyout>
