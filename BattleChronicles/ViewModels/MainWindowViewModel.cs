@@ -13,12 +13,16 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using System.Xml.Linq;
 using BattleChronicles.Views;
-using System.Runtime.ConstrainedExecution;
+using System.Collections.Specialized;
+using System.ComponentModel;
+using Avalonia.Controls;
 
 namespace BattleChronicles.ViewModels
 {
     public partial class MainWindowViewModel : ViewModelBase
     {
+        private Window _mainWindow;
+        public string TempSaveFile;
         private ObservableCollection<CharacterItem> _charactersList;
         public ObservableCollection<CharacterItem> CharactersList
         {
@@ -65,6 +69,7 @@ namespace BattleChronicles.ViewModels
         public MainWindowViewModel() 
         { 
             CharactersList = new ObservableCollection<CharacterItem>();
+            CharactersList.CollectionChanged += CharactersList_CollectionChanged;
 
             RoundCount = 0;
 
@@ -72,12 +77,13 @@ namespace BattleChronicles.ViewModels
             NewAC = "";
             NewHP = 0;
             NewIsHero = false;
+
+            TempSaveFile = Path.Combine(Directory.GetCurrentDirectory(), "temp.json");
+
         }
         public void AddCharacter()
         {
             CharacterItem character = new CharacterItem(NewName, (int)NewHP, NewAC, NewIsHero);
-            character.InitiativeChangedEvent += sortCharactersToInit;
-            character.DeleteCharacterItemEvent += deleteCharacterItem;
             CharactersList.Add(character);
 
             if (NewIsHero)
@@ -87,6 +93,7 @@ namespace BattleChronicles.ViewModels
                 NewHP = 0;
                 NewIsHero = false;
             }
+            //writeTempSaveFile();
         }
 
         public void NewRound()
@@ -129,7 +136,6 @@ namespace BattleChronicles.ViewModels
             {
                 Patterns = new[] { "*.json" },
             };
-            var _mainWindow = ((IClassicDesktopStyleApplicationLifetime)Application.Current.ApplicationLifetime).MainWindow;
             var file = await _mainWindow.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
             {
                 Title = "Сохранить партию",
@@ -141,7 +147,7 @@ namespace BattleChronicles.ViewModels
 
             if (file is not null)
             {
-                string saveContent = JsonSerializer.Serialize(CharactersList);
+                string saveContent = JsonSerializer.Serialize(_charactersList);
                 await using var stream = await file.OpenWriteAsync();
                 using var streamWriter = new StreamWriter(stream);
                 await streamWriter.WriteLineAsync(saveContent);
@@ -161,7 +167,6 @@ namespace BattleChronicles.ViewModels
             {
                 Patterns = new[] { "*.json" },
             };
-            var _mainWindow = ((IClassicDesktopStyleApplicationLifetime)Application.Current.ApplicationLifetime).MainWindow;
             var files = await _mainWindow.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
             {
                 Title = "Открыть партию",
@@ -180,8 +185,6 @@ namespace BattleChronicles.ViewModels
                         {
                             foreach (var character in savedList)
                             {
-                                character.InitiativeChangedEvent += sortCharactersToInit;
-                                character.DeleteCharacterItemEvent += deleteCharacterItem;
                                 CharactersList.Add(character);
                             }
                         }
@@ -201,20 +204,20 @@ namespace BattleChronicles.ViewModels
 
         private void sortCharactersToInit(object sender, EventArgs args)
         {
-            int oldIndex = CharactersList.IndexOf((CharacterItem)sender);
+            int oldIndex = _charactersList.IndexOf((CharacterItem)sender);
             if (oldIndex < 0) return;
 
             // ищем новое место
             int newIndex = 0;
-            while (newIndex < CharactersList.Count)
+            while (newIndex < _charactersList.Count)
             {
-                if (CharactersList[newIndex] == (CharacterItem)sender)
+                if (_charactersList[newIndex] == (CharacterItem)sender)
                 {
                     newIndex++;
                     continue;
                 }
 
-                if (CharactersList[newIndex].Initiative < ((CharacterItem)sender).Initiative)
+                if (_charactersList[newIndex].Initiative < ((CharacterItem)sender).Initiative)
                     break;
 
                 newIndex++;
@@ -231,6 +234,70 @@ namespace BattleChronicles.ViewModels
         {
             CharactersList.Remove((CharacterItem)sender);
         }
+        private void writeTempSaveFile()
+        {
+            string saveContent = JsonSerializer.Serialize(_charactersList);
+            File.WriteAllText(TempSaveFile, saveContent);
+        }
+        public async Task CheckCorrectLastExitAsync(Window owner)
+        {
+            _mainWindow = owner;
+            if (File.Exists(TempSaveFile))
+            {
+                var msg = MessageBoxManager.GetMessageBoxStandard(
+                        "Восстановление сессии",
+                        "Предыдущий выход был совершен некорректно.\nВосстановить предыдущую сессию?",
+                        ButtonEnum.YesNo,
+                        Icon.Question);
+                var res = await msg.ShowWindowDialogAsync(_mainWindow);
+                if (res is ButtonResult.Yes)
+                {
+                    string json = File.ReadAllText(TempSaveFile);
+                    var savedList = JsonSerializer.Deserialize<ObservableCollection<CharacterItem>>(json);
+
+                    if (savedList != null)
+                    {
+                        foreach (var character in savedList)
+                        {
+                            CharactersList.Add(character);
+                        }
+                    }
+                }
+
+            }
+        }
+
+        private void CharactersList_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+        {
+            if (e.NewItems != null)
+            {
+                foreach (CharacterItem item in e.NewItems)
+                {
+                    item.InitiativeChangedEvent += sortCharactersToInit;
+                    item.DeleteCharacterItemEvent += deleteCharacterItem;
+                    item.PropertyChanged += Character_PropertyChanged;
+                }
+            }
+
+            if (e.OldItems != null)
+            {
+                foreach (CharacterItem item in e.OldItems)
+                {
+                    item.InitiativeChangedEvent -= sortCharactersToInit;
+                    item.DeleteCharacterItemEvent -= deleteCharacterItem;
+                    item.PropertyChanged -= Character_PropertyChanged;
+                }
+            }
+
+            writeTempSaveFile();
+        }
+
+        private void Character_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            writeTempSaveFile();
+        }
+
+
     }
 
 }

@@ -10,7 +10,7 @@
         x:Class="BattleChronicles.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Icon="/Assets/logo.ico"
-        Title="BattleChronicles v0.1.1"
+        Title="BattleChronicles v0.1.2"
         Background="#FF202020">
 
         <!-- This only sets the DataContext for the previewer in an IDE,
@@ -21,6 +21,55 @@
   
   
   <DockPanel LastChildFill="True">
+    <Grid DockPanel.Dock="Top" 
+          ColumnDefinitions="*, *, *"
+          Margin="5">
+      <StackPanel Grid.Column="0"
+                  Orientation="Horizontal"
+                  Spacing="5">
+        <Button ToolTip.Tip="Удалить всех врагов"
+                Command="{Binding DeleteAllEnemies}"
+                Height="35" Width="35">
+          <PathIcon Height="15" Width="15"
+                    Foreground="LightCoral"
+                  Data="{StaticResource dismiss_regular}"/>
+        </Button>
+        <Button ToolTip.Tip="Сбросить инициативу"
+                Command="{Binding ResetFight}"
+                Height="35" Width="35">
+          <PathIcon Height="20" Width="20"
+                  Data="{StaticResource arrow_sync_regular}"/>
+        </Button>
+        
+      </StackPanel>
+      <Button ToolTip.Tip="Следующий раунд"
+              Grid.Column="1"
+              HorizontalAlignment="Stretch"
+              Height="50" Width="50"
+              Command="{Binding NewRound}">
+        <Grid>
+          <Rectangle Height="40" Width="40" Fill="{StaticResource frame}"/>
+          <TextBlock Text="{Binding RoundCount}"
+                     HorizontalAlignment="Center"
+                     FontSize="18"
+                     FontWeight="Bold"
+                     Foreground="Black"/>
+        </Grid>
+      </Button>
+      <StackPanel Orientation="Horizontal"
+                  Grid.Column="2"
+                  HorizontalAlignment="Right"
+                  Spacing="5">
+        <Button ToolTip.Tip="Вылечить всех"
+                Command="{Binding HealAll}"
+                Height="35" Width="35">
+          <PathIcon Height="20" Width="20"
+                    Foreground="LightGreen"
+                  Data="{StaticResource heart_regular}"/>
+        </Button>
+        
+      </StackPanel>
+    </Grid>
     <DockPanel DockPanel.Dock="Bottom">
       <Button DockPanel.Dock="Right"
               ToolTip.Tip="Сохранить партию"
@@ -74,55 +123,6 @@
       </Button>
       
     </DockPanel>
-    <Grid DockPanel.Dock="Top" 
-          ColumnDefinitions="*, *, *"
-          Margin="5">
-      <StackPanel Grid.Column="0"
-                  Orientation="Horizontal"
-                  Spacing="5">
-        <Button ToolTip.Tip="Удалить всех врагов"
-                Command="{Binding DeleteAllEnemies}"
-                Height="35" Width="35">
-          <PathIcon Height="15" Width="15"
-                    Foreground="LightCoral"
-                  Data="{StaticResource dismiss_regular}"/>
-        </Button>
-        <Button ToolTip.Tip="Сбросить раунды"
-                Command="{Binding ResetFight}"
-                Height="35" Width="35">
-          <PathIcon Height="20" Width="20"
-                  Data="{StaticResource arrow_sync_regular}"/>
-        </Button>
-        
-      </StackPanel>
-      <Button ToolTip.Tip="Следующий раунд"
-              Grid.Column="1"
-              HorizontalAlignment="Stretch"
-              Height="50" Width="50"
-              Command="{Binding NewRound}">
-        <Grid>
-          <Rectangle Height="40" Width="40" Fill="{StaticResource frame}"/>
-          <TextBlock Text="{Binding RoundCount}"
-                     HorizontalAlignment="Center"
-                     FontSize="18"
-                     FontWeight="Bold"
-                     Foreground="Black"/>
-        </Grid>
-      </Button>
-      <StackPanel Orientation="Horizontal"
-                  Grid.Column="2"
-                  HorizontalAlignment="Right"
-                  Spacing="5">
-        <Button ToolTip.Tip="Вылечить всех"
-                Command="{Binding HealAll}"
-                Height="35" Width="35">
-          <PathIcon Height="20" Width="20"
-                    Foreground="LightGreen"
-                  Data="{StaticResource heart_regular}"/>
-        </Button>
-        
-      </StackPanel>
-    </Grid>
     <ScrollViewer VerticalScrollBarVisibility="Auto"
                   Margin="5 0">
       <ListBox ItemsSource="{Binding CharactersList}">
