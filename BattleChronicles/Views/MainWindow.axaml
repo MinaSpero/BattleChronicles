@@ -10,7 +10,7 @@
         x:Class="BattleChronicles.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Icon="/Assets/logo.ico"
-        Title="BattleChronicles v0.1.2"
+        Title="BattleChronicles v0.2"
         Background="#FF202020">
 
         <!-- This only sets the DataContext for the previewer in an IDE,
@@ -42,20 +42,36 @@
         </Button>
         
       </StackPanel>
-      <Button ToolTip.Tip="Следующий раунд"
-              Grid.Column="1"
-              HorizontalAlignment="Stretch"
-              Height="50" Width="50"
-              Command="{Binding NewRound}">
-        <Grid>
-          <Rectangle Height="40" Width="40" Fill="{StaticResource frame}"/>
-          <TextBlock Text="{Binding RoundCount}"
-                     HorizontalAlignment="Center"
-                     FontSize="18"
-                     FontWeight="Bold"
-                     Foreground="Black"/>
-        </Grid>
-      </Button>
+      <StackPanel Grid.Column="1" 
+                  Orientation="Horizontal"
+                  Spacing="5"
+                  HorizontalAlignment="Center">
+        <Button ToolTip.Tip="Отменить"
+                Command="{Binding UndoCommand}"
+                Height="35" Width="35">
+          <PathIcon Height="20" Width="20"
+                  Data="{StaticResource arrow_undo_regular}"/>
+        </Button>
+        <Button ToolTip.Tip="Следующий раунд"
+                HorizontalAlignment="Stretch"
+                Height="50" Width="50"
+                Command="{Binding NewRound}">
+          <Grid>
+            <Rectangle Height="40" Width="40" Fill="{StaticResource frame}"/>
+            <TextBlock Text="{Binding RoundCount}"
+                       HorizontalAlignment="Center"
+                       FontSize="18"
+                       FontWeight="Bold"
+                       Foreground="Black"/>
+          </Grid>
+        </Button>
+        <Button ToolTip.Tip="Повторить"
+                Command="{Binding RedoCommand}"
+                Height="35" Width="35">
+          <PathIcon Height="20" Width="20"
+                  Data="{StaticResource arrow_redo_regular}"/>
+        </Button>
+      </StackPanel>
       <StackPanel Orientation="Horizontal"
                   Grid.Column="2"
                   HorizontalAlignment="Right"
@@ -141,7 +157,7 @@
           </Style>
           <!-- Герои -->
           <Style Selector="Border.hero">
-            <Setter Property="Background" Value="#FF5A441A"/>
+            <Setter Property="Background" Value="#FF263d15"/>
           </Style>
         </ListBox.Styles>
         <ListBox.ItemTemplate>
@@ -229,7 +245,7 @@
                   <TextBlock Text="{Binding HP}"
                              FontSize="16"/>
                   <TextBlock IsVisible="{Binding !!TempHP}"
-                             Foreground="#FF5555FF"
+                             Foreground="#FF9090FF"
                              FontSize="16"
                              Text="{Binding TempHP, StringFormat=' ({0})'}">
                   </TextBlock>

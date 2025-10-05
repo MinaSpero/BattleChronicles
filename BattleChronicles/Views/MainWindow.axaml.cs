@@ -23,10 +23,13 @@ namespace BattleChronicles.Views
 
         private async  void MainWindow_Closing(object? sender, WindowClosingEventArgs e)
         {
-            if (_isClosingConfirmed)
+            if (_isClosingConfirmed || ((MainWindowViewModel)DataContext).CharactersList.Count == 0)
+            {
+                File.Delete(((MainWindowViewModel)DataContext).TempSaveFile);
                 return; // второй вызов - пропускаем
+            }
 
-            if (((MainWindowViewModel)DataContext).CharactersList.Count > 0)
+            else
             {
                 // Останавливаем закрытие, пока пользователь не ответит
                 e.Cancel = true;
@@ -42,13 +45,11 @@ namespace BattleChronicles.Views
                 if (res == ButtonResult.Yes)
                 {
                     await((MainWindowViewModel)DataContext).SaveParty();
-                    File.Delete(((MainWindowViewModel)DataContext).TempSaveFile);
                     _isClosingConfirmed = true;
                     this.Close(); // теперь реально закрываем
                 }
                 else if (res == ButtonResult.No)
                 {
-                    File.Delete(((MainWindowViewModel)DataContext).TempSaveFile);
                     _isClosingConfirmed = true;
                     this.Close();
                 }

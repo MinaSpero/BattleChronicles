@@ -25,7 +25,7 @@ namespace BattleChronicles.Models
             // 1. сначала броски кубов (XdY или XкY)
             for (int i = 0; i < tokens.Count; i++)
             {
-                if (Regex.IsMatch(tokens[i], @"^\d+[dк]\d+$", RegexOptions.IgnoreCase))
+                if (Regex.IsMatch(tokens[i], @"^\d+[dкDК]\d+$", RegexOptions.IgnoreCase))
                 {
                     int rolled = RollDice(tokens[i], out string diceLog);
                     logBuilder.AppendLine($"{tokens[i]} = {diceLog}");

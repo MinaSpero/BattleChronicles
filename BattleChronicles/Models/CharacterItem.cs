@@ -96,6 +96,7 @@ namespace BattleChronicles.Models
 
         public event EventHandler InitiativeChangedEvent;
         public event EventHandler DeleteCharacterItemEvent;
+        public event EventHandler QuickHpOperationStartEvent;
 
         public CharacterItem(string name, int hp, string ac, bool isHero = false)
         {
@@ -119,6 +120,8 @@ namespace BattleChronicles.Models
 
         public void Damage()
         {
+            QuickHpOperationStartEvent?.Invoke(this, EventArgs.Empty);
+
             int val = getIntFromEditAndClear();
             LastCalc = "Урон:\n" + LastCalc;
             if (TempHP > 0)
@@ -137,6 +140,7 @@ namespace BattleChronicles.Models
 
         public void Heal()
         {
+            QuickHpOperationStartEvent?.Invoke(this, EventArgs.Empty);
             int val = getIntFromEditAndClear();
             LastCalc = "Лечение:\n" + LastCalc;
             HP = HP + val > MaxHP ? MaxHP : HP + val;
@@ -144,6 +148,7 @@ namespace BattleChronicles.Models
 
         public void SetTempHP()
         {
+            QuickHpOperationStartEvent?.Invoke(this, EventArgs.Empty);
             int val = getIntFromEditAndClear();
             LastCalc = "Временные ХП:\n" + LastCalc;
             TempHP = val;
@@ -151,6 +156,7 @@ namespace BattleChronicles.Models
 
         public void SetNote()
         {
+            QuickHpOperationStartEvent?.Invoke(this, EventArgs.Empty);
             Note = EditString;
             EditString = string.Empty;
         }

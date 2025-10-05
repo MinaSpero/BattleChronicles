@@ -16,6 +16,8 @@ using BattleChronicles.Views;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using Avalonia.Controls;
+using System.Diagnostics;
+using CommunityToolkit.Mvvm.Input;
 
 namespace BattleChronicles.ViewModels
 {
@@ -36,6 +38,22 @@ namespace BattleChronicles.ViewModels
             get { return _roundCount; }
             set{ SetProperty(ref _roundCount, value); }
         }
+
+        private readonly Stack<string> _undoStack = new();
+        private readonly Stack<string> _redoStack = new();
+        private const int _maxUndoStates = 30;
+        public bool CanUndo
+        {
+            get { return _undoStack.Count > 0; }
+        }
+        public bool CanRedo
+        {
+            get { return _redoStack.Count > 0; }
+        }
+
+        public IRelayCommand UndoCommand { get; }
+        public IRelayCommand RedoCommand { get; }
+
 
         private string _newName;
         public string NewName
@@ -69,7 +87,7 @@ namespace BattleChronicles.ViewModels
         public MainWindowViewModel() 
         { 
             CharactersList = new ObservableCollection<CharacterItem>();
-            CharactersList.CollectionChanged += CharactersList_CollectionChanged;
+            CharactersList.CollectionChanged += charactersList_CollectionChanged;
 
             RoundCount = 0;
 
@@ -80,9 +98,33 @@ namespace BattleChronicles.ViewModels
 
             TempSaveFile = Path.Combine(Directory.GetCurrentDirectory(), "temp.json");
 
+            UndoCommand = new RelayCommand(Undo, () => CanUndo);
+            RedoCommand = new RelayCommand(Redo, () => CanRedo);
         }
+
+        public async Task CheckCorrectLastExitAsync(Window owner)
+        {
+            _mainWindow = owner;
+            if (File.Exists(TempSaveFile))
+            {
+                var msg = MessageBoxManager.GetMessageBoxStandard(
+                        "Восстановление сессии",
+                        "Предыдущий выход был совершен некорректно.\nВосстановить предыдущую сессию?",
+                        ButtonEnum.YesNo,
+                        Icon.Question);
+                var res = await msg.ShowWindowDialogAsync(_mainWindow);
+                if (res is ButtonResult.Yes)
+                {
+                    string json = File.ReadAllText(TempSaveFile);
+                    restoreSnapshot(json);
+                }
+
+            }
+        }
+
         public void AddCharacter()
         {
+            saveSnapshotForUndo();
             CharacterItem character = new CharacterItem(NewName, (int)NewHP, NewAC, NewIsHero);
             CharactersList.Add(character);
 
@@ -93,16 +135,18 @@ namespace BattleChronicles.ViewModels
                 NewHP = 0;
                 NewIsHero = false;
             }
-            //writeTempSaveFile();
         }
 
         public void NewRound()
         {
+            saveSnapshotForUndo();
             RoundCount++;
+            writeTempSaveFile();
         }
 
         public void DeleteAllEnemies()
         {
+            saveSnapshotForUndo();
             List<CharacterItem> enemiesToDelete = CharactersList.Where(x => x.IsHero == false).ToList();
             foreach (var character in enemiesToDelete)
             {
@@ -112,16 +156,17 @@ namespace BattleChronicles.ViewModels
 
         public void HealAll()
         {
+            ResetFight();
             foreach (var character in CharactersList)
             {
                 character.HP = character.MaxHP;
                 character.TempHP = 0;
             }
-            ResetFight();
         }
 
         public void ResetFight()
         {
+            saveSnapshotForUndo();
             RoundCount = 0;
             foreach (var character in CharactersList.ToList())
             {
@@ -183,6 +228,7 @@ namespace BattleChronicles.ViewModels
                         ObservableCollection<CharacterItem> savedList = await JsonSerializer.DeserializeAsync<ObservableCollection<CharacterItem>>(fs);
                         if (savedList != null)
                         {
+                            saveSnapshotForUndo();
                             foreach (var character in savedList)
                             {
                                 CharactersList.Add(character);
@@ -232,42 +278,16 @@ namespace BattleChronicles.ViewModels
 
         private void deleteCharacterItem(object sender, EventArgs args)
         {
+            saveSnapshotForUndo();
             CharactersList.Remove((CharacterItem)sender);
         }
         private void writeTempSaveFile()
         {
-            string saveContent = JsonSerializer.Serialize(_charactersList);
-            File.WriteAllText(TempSaveFile, saveContent);
-        }
-        public async Task CheckCorrectLastExitAsync(Window owner)
-        {
-            _mainWindow = owner;
-            if (File.Exists(TempSaveFile))
-            {
-                var msg = MessageBoxManager.GetMessageBoxStandard(
-                        "Восстановление сессии",
-                        "Предыдущий выход был совершен некорректно.\nВосстановить предыдущую сессию?",
-                        ButtonEnum.YesNo,
-                        Icon.Question);
-                var res = await msg.ShowWindowDialogAsync(_mainWindow);
-                if (res is ButtonResult.Yes)
-                {
-                    string json = File.ReadAllText(TempSaveFile);
-                    var savedList = JsonSerializer.Deserialize<ObservableCollection<CharacterItem>>(json);
-
-                    if (savedList != null)
-                    {
-                        foreach (var character in savedList)
-                        {
-                            CharactersList.Add(character);
-                        }
-                    }
-                }
-
-            }
+            Debug.WriteLine($"Временный файл перезаписан.");
+            File.WriteAllText(TempSaveFile, createSnapshot());
         }
 
-        private void CharactersList_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+        private void charactersList_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
         {
             if (e.NewItems != null)
             {
@@ -275,7 +295,8 @@ namespace BattleChronicles.ViewModels
                 {
                     item.InitiativeChangedEvent += sortCharactersToInit;
                     item.DeleteCharacterItemEvent += deleteCharacterItem;
-                    item.PropertyChanged += Character_PropertyChanged;
+                    item.PropertyChanged += character_PropertyChanged;
+                    item.QuickHpOperationStartEvent += backupCharacterState;
                 }
             }
 
@@ -285,19 +306,103 @@ namespace BattleChronicles.ViewModels
                 {
                     item.InitiativeChangedEvent -= sortCharactersToInit;
                     item.DeleteCharacterItemEvent -= deleteCharacterItem;
-                    item.PropertyChanged -= Character_PropertyChanged;
+                    item.PropertyChanged -= character_PropertyChanged;
+                    item.QuickHpOperationStartEvent -= backupCharacterState;
+
                 }
             }
 
             writeTempSaveFile();
         }
 
-        private void Character_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+        private void character_PropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
             writeTempSaveFile();
         }
+        private void backupCharacterState(object sender, EventArgs args)
+        {
+            saveSnapshotForUndo();
+        }
 
+        // Система undo-redo
+        private string createSnapshot()
+        {
+            var state = new AppState
+            {
+                RoundCount = this.RoundCount,
+                CharactersList = this.CharactersList.ToList() 
+            };
 
+            string json = JsonSerializer.Serialize(state);
+
+            return json;
+        }
+
+        private void restoreSnapshot(string json)
+        {
+            var restored = JsonSerializer.Deserialize<AppState>(json);
+
+            if (restored != null)
+            {
+                // Восстанавливаем раунд
+                this.RoundCount = restored.RoundCount;
+
+                // Восстанавливаем список
+                CharactersList.Clear();
+                foreach (var c in restored.CharactersList)
+                    CharactersList.Add(c);
+            }
+        }
+        
+        private void saveSnapshotForUndo()
+        {
+            _undoStack.Push(createSnapshot());
+
+            _redoStack.Clear(); // если хочешь "чистый" Redo после нового действия
+            Debug.WriteLine($"Состояние записано. В стеке {_undoStack.Count} состояний.");
+
+            // Ограничение по размеру:
+            if (_undoStack.Count > _maxUndoStates)
+            {
+                // Удаляем самый старый
+                var temp = _undoStack.Reverse().Skip(1).Reverse().ToList();
+                _undoStack.Clear();
+                foreach (var j in temp)
+                    _undoStack.Push(j);
+            }
+
+            UndoCommand.NotifyCanExecuteChanged();
+            RedoCommand.NotifyCanExecuteChanged();
+        }
+
+        public void Undo()
+        {
+            if (_undoStack.Count == 0) return;
+            Debug.WriteLine($"Отмена");
+
+            // Сохраняем текущее состояние в Redo
+            _redoStack.Push(createSnapshot());
+
+            // Достаём последний снимок
+            restoreSnapshot(_undoStack.Pop());
+
+            UndoCommand.NotifyCanExecuteChanged();
+            RedoCommand.NotifyCanExecuteChanged();
+        }
+
+        public void Redo()
+        {
+            if (_redoStack.Count == 0) return;
+            Debug.WriteLine($"Повторить");
+
+            // Перед Redo сохраним текущее состояние
+            _undoStack.Push(createSnapshot());
+
+            restoreSnapshot(_redoStack.Pop());
+
+            UndoCommand.NotifyCanExecuteChanged();
+            RedoCommand.NotifyCanExecuteChanged();
+        }
     }
 
 }
