@@ -100,7 +100,7 @@ namespace BattleChronicles.Models
 
         public CharacterItem(string name, int hp, string ac, bool isHero = false)
         {
-            Name = string.IsNullOrEmpty(name) ? "Персонаж" : name;
+            Name = name;
             Initiative = 0;
             AC = ac;
             HP = hp;
@@ -170,6 +170,7 @@ namespace BattleChronicles.Models
             };
             editCharacter.Show();
         }
+        
         public void Delete()
         {
             DeleteCharacterItemEvent?.Invoke(this, EventArgs.Empty);
@@ -178,7 +179,7 @@ namespace BattleChronicles.Models
         private int getIntFromEditAndClear()
         {
             int val = DamageParser.Parse(EditString, out string log);
-            LastCalc = log;
+            _lastCalc = log;
             EditString = string.Empty;
             return val;
         }

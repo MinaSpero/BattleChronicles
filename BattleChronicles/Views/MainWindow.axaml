@@ -10,7 +10,7 @@
         x:Class="BattleChronicles.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Icon="/Assets/logo.ico"
-        Title="BattleChronicles v0.2"
+        Title="BattleChronicles v0.2.1"
         Background="#FF202020">
 
         <!-- This only sets the DataContext for the previewer in an IDE,
@@ -113,20 +113,20 @@
             <Grid ColumnDefinitions="*, 2*"
                   RowDefinitions="Auto, Auto, Auto, Auto, Auto"
                   Width="350">
-              <CheckBox Content="Герой" IsChecked="{Binding NewIsHero}"
+              <CheckBox Content="Герой" IsChecked="{Binding NewCharacterItem.IsHero}"
                         Grid.Row="0" Grid.Column="0"/>
               <TextBlock Text="Имя"
                          Grid.Row="1" Grid.Column="0"/>
-              <TextBox Text="{Binding NewName}"
+              <TextBox Text="{Binding NewCharacterItem.Name}"
                        Grid.Row="1" Grid.Column="1"/>
               <TextBlock Text="ХП"
                          Grid.Row="2" Grid.Column="0"/>
-              <NumericUpDown Value="{Binding NewHP, TargetNullValue='0', UpdateSourceTrigger=LostFocus}" 
+              <NumericUpDown Value="{Binding NewCharacterItem.MaxHP, TargetNullValue='0', UpdateSourceTrigger=LostFocus}" 
                              Minimum="0" Maximum="1000"
                              Grid.Row="2" Grid.Column="1"/>
               <TextBlock Text="КД"
                          Grid.Row="3" Grid.Column="0"/>
-              <TextBox Text="{Binding NewAC}"
+              <TextBox Text="{Binding NewCharacterItem.AC}"
                        Grid.Row="3" Grid.Column="1"/>
               <Button Content="Добавить"
                       HorizontalAlignment="Stretch"
@@ -264,7 +264,7 @@
                       <StackPanel Orientation="Vertical"
                                   Width="200"
                                   Spacing="2">
-                        <TextBox Text="{Binding EditString}"
+                        <TextBox Text="{Binding EditString, UpdateSourceTrigger=LostFocus}"
                                  HorizontalAlignment="Stretch"/>
                         <Grid ColumnDefinitions="*, 2*, *">
                           <Button ToolTip.Tip="Лечение"

@@ -32,6 +32,13 @@ namespace BattleChronicles.ViewModels
             set { SetProperty(ref _charactersList, value); }
         }
 
+        private CharacterItem _newCharacterItem;
+        public CharacterItem NewCharacterItem
+        {
+            get { return _newCharacterItem; }
+            set { SetProperty(ref _newCharacterItem, value); }
+        }
+
         private int _roundCount;
         public int RoundCount
         {
@@ -42,59 +49,20 @@ namespace BattleChronicles.ViewModels
         private readonly Stack<string> _undoStack = new();
         private readonly Stack<string> _redoStack = new();
         private const int _maxUndoStates = 30;
-        public bool CanUndo
-        {
-            get { return _undoStack.Count > 0; }
-        }
-        public bool CanRedo
-        {
-            get { return _redoStack.Count > 0; }
-        }
+        public bool CanUndo => _undoStack.Count > 0; 
+        public bool CanRedo => _redoStack.Count > 0;
 
         public IRelayCommand UndoCommand { get; }
         public IRelayCommand RedoCommand { get; }
-
-
-        private string _newName;
-        public string NewName
-        {
-            get { return _newName; }
-            set { SetProperty(ref _newName, value); }
-        }
-        private int? _newHP;
-        public int? NewHP
-        {
-            get { return _newHP; }
-            set 
-            {
-                if (!(value is null))
-                    SetProperty(ref _newHP, value); 
-            }
-        }
-        private string _newAC;
-        public string NewAC
-        {
-            get { return _newAC; }
-            set { SetProperty(ref _newAC, value); }
-        }
-        private bool _newIsHero;
-        public bool NewIsHero
-        {
-            get { return _newIsHero; }
-            set { SetProperty(ref _newIsHero, value); }
-        }
 
         public MainWindowViewModel() 
         { 
             CharactersList = new ObservableCollection<CharacterItem>();
             CharactersList.CollectionChanged += charactersList_CollectionChanged;
 
-            RoundCount = 0;
+            NewCharacterItem = new CharacterItem("", 0, "");
 
-            NewName = "";
-            NewAC = "";
-            NewHP = 0;
-            NewIsHero = false;
+            RoundCount = 0;
 
             TempSaveFile = Path.Combine(Directory.GetCurrentDirectory(), "temp.json");
 
@@ -125,15 +93,16 @@ namespace BattleChronicles.ViewModels
         public void AddCharacter()
         {
             saveSnapshotForUndo();
-            CharacterItem character = new CharacterItem(NewName, (int)NewHP, NewAC, NewIsHero);
-            CharactersList.Add(character);
-
-            if (NewIsHero)
+            string name = NewCharacterItem.Name;
+            if (String.IsNullOrEmpty(name))
             {
-                NewName = "";
-                NewAC = "";
-                NewHP = 0;
-                NewIsHero = false;
+                name = NewCharacterItem.IsHero ? "Герой" : "NPC";
+            }
+            CharactersList.Add(new CharacterItem(name, (int)NewCharacterItem.MaxHP, NewCharacterItem.AC, NewCharacterItem.IsHero));
+
+            if (NewCharacterItem.IsHero)
+            {
+                NewCharacterItem = new CharacterItem("", 0, "");
             }
         }
 
@@ -141,7 +110,7 @@ namespace BattleChronicles.ViewModels
         {
             saveSnapshotForUndo();
             RoundCount++;
-            writeTempSaveFile();
+            //writeTempSaveFile();
         }
 
         public void DeleteAllEnemies()
@@ -281,11 +250,12 @@ namespace BattleChronicles.ViewModels
             saveSnapshotForUndo();
             CharactersList.Remove((CharacterItem)sender);
         }
-        private void writeTempSaveFile()
+
+        /*private void writeTempSaveFile()
         {
             Debug.WriteLine($"Временный файл перезаписан.");
             File.WriteAllText(TempSaveFile, createSnapshot());
-        }
+        }*/
 
         private void charactersList_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
         {
@@ -296,7 +266,7 @@ namespace BattleChronicles.ViewModels
                     item.InitiativeChangedEvent += sortCharactersToInit;
                     item.DeleteCharacterItemEvent += deleteCharacterItem;
                     item.PropertyChanged += character_PropertyChanged;
-                    item.QuickHpOperationStartEvent += backupCharacterState;
+                    item.QuickHpOperationStartEvent += characterHpChanged;
                 }
             }
 
@@ -307,19 +277,19 @@ namespace BattleChronicles.ViewModels
                     item.InitiativeChangedEvent -= sortCharactersToInit;
                     item.DeleteCharacterItemEvent -= deleteCharacterItem;
                     item.PropertyChanged -= character_PropertyChanged;
-                    item.QuickHpOperationStartEvent -= backupCharacterState;
+                    item.QuickHpOperationStartEvent -= characterHpChanged;
 
                 }
             }
 
-            writeTempSaveFile();
+            //writeTempSaveFile();
         }
 
         private void character_PropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
-            writeTempSaveFile();
+            //writeTempSaveFile();
         }
-        private void backupCharacterState(object sender, EventArgs args)
+        private void characterHpChanged(object sender, EventArgs args)
         {
             saveSnapshotForUndo();
         }
@@ -334,6 +304,9 @@ namespace BattleChronicles.ViewModels
             };
 
             string json = JsonSerializer.Serialize(state);
+
+            File.WriteAllText(TempSaveFile, json);
+            Debug.WriteLine($"Временный файл перезаписан.");
 
             return json;
         }
@@ -357,9 +330,7 @@ namespace BattleChronicles.ViewModels
         private void saveSnapshotForUndo()
         {
             _undoStack.Push(createSnapshot());
-
             _redoStack.Clear(); // если хочешь "чистый" Redo после нового действия
-            Debug.WriteLine($"Состояние записано. В стеке {_undoStack.Count} состояний.");
 
             // Ограничение по размеру:
             if (_undoStack.Count > _maxUndoStates)
@@ -370,6 +341,7 @@ namespace BattleChronicles.ViewModels
                 foreach (var j in temp)
                     _undoStack.Push(j);
             }
+            Debug.WriteLine($"Состояние записано. В стеке {_undoStack.Count} состояний.");
 
             UndoCommand.NotifyCanExecuteChanged();
             RedoCommand.NotifyCanExecuteChanged();

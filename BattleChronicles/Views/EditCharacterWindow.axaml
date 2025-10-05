@@ -17,26 +17,26 @@
     <TextBlock Text="Имя"
                Grid.Row="0"
                Grid.Column="0"/>
-    <TextBox Text="{Binding Name}"
+    <TextBox Text="{Binding Name, UpdateSourceTrigger=LostFocus}"
              Grid.Row="0"
              Grid.Column="1"/>
     <TextBlock Text="Герой"
                Grid.Row="1"
                Grid.Column="0"/>
-    <CheckBox IsChecked="{Binding IsHero}"
+    <CheckBox IsChecked="{Binding IsHero, UpdateSourceTrigger=LostFocus}"
               Grid.Row="1"
               Grid.Column="1"/>
     <TextBlock Text="Примечание"
                Grid.Row="2"
                Grid.Column="0"/>
-    <TextBox Text="{Binding Note}"
+    <TextBox Text="{Binding Note, UpdateSourceTrigger=LostFocus}"
              Grid.Row="2"
              Grid.Column="1"
              Margin="0 0 0 20"/>
     <TextBlock Text="Здоровье (макс)"
                Grid.Row="3"
                Grid.Column="0"/>
-    <NumericUpDown Value="{Binding MaxHP, TargetNullValue='0'}"
+    <NumericUpDown Value="{Binding MaxHP, TargetNullValue='0', UpdateSourceTrigger=LostFocus}"
                    Grid.Row="3"
                    Grid.Column="1"
                    Minimum="0"
@@ -44,7 +44,7 @@
     <TextBlock Text="Здоровье (текущее)"
                Grid.Row="4"
                Grid.Column="0"/>
-    <NumericUpDown Value="{Binding HP, TargetNullValue='0'}"
+    <NumericUpDown Value="{Binding HP, TargetNullValue='0', UpdateSourceTrigger=LostFocus}"
                    Grid.Row="4"
                    Grid.Column="1"
                    Minimum="0"
@@ -52,7 +52,7 @@
     <TextBlock Text="Здоровье (временное)"
                Grid.Row="5"
                Grid.Column="0"/>
-    <NumericUpDown Value="{Binding TempHP, TargetNullValue='0'}"
+    <NumericUpDown Value="{Binding TempHP, TargetNullValue='0', UpdateSourceTrigger=LostFocus}"
                    Grid.Row="5"
                    Grid.Column="1"
                    Minimum="0"
@@ -60,13 +60,13 @@
     <TextBlock Text="КД"
                Grid.Row="6"
                Grid.Column="0"/>
-    <TextBox Text="{Binding AC}"
+    <TextBox Text="{Binding AC, UpdateSourceTrigger=LostFocus}"
              Grid.Row="6"
              Grid.Column="1"/>
     <TextBlock Text="Описание"
                Grid.Row="7"
                Grid.Column="0"/>
-    <TextBox Text="{Binding Description}"
+    <TextBox Text="{Binding Description, UpdateSourceTrigger=LostFocus}"
              Grid.Row="7"
              Grid.Column="1"
              VerticalAlignment="Stretch"
