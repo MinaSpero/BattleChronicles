@@ -1,0 +1,35 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        xmlns:vm="using:BattleChronicles.ViewModels"
+        xmlns:model="using:BattleChronicles.Models"
+        x:Class="BattleChronicles.BattleLogWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Icon="/Assets/logo.ico"
+        Title="Хроника"
+        Width="400" Height="500"
+        Background="#FF202020">
+  <Grid>
+    <ListBox ScrollViewer.VerticalScrollBarVisibility="Visible" x:Name="BattleLogList" ItemsSource="{Binding BattleLog}">
+      <ListBox.Styles>
+        <Style Selector="ListBoxItem">
+          <Setter Property="Padding" Value="0" />
+        </Style>
+      </ListBox.Styles>
+      <ListBox.ItemTemplate>
+        <DataTemplate>
+          <TextBlock Text="{Binding Message}">
+            <TextBlock.Styles>
+              <Style Selector="TextBlock">
+                <Setter Property="Foreground"
+                        Value="{Binding Type, Converter={StaticResource LogColorConverter}}"/>
+              </Style>
+            </TextBlock.Styles>
+          </TextBlock>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+  </Grid>
+</Window>

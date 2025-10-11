@@ -25,13 +25,24 @@ namespace BattleChronicles.ViewModels
     {
         private Window _mainWindow;
         public string TempSaveFile;
+        
+        // лог
+        private ObservableCollection<LogEntry> _battleLog;
+        public ObservableCollection<LogEntry> BattleLog
+        {
+            get { return _battleLog; }
+            set { SetProperty(ref _battleLog, value); }
+        }
+        public string LastLogEntry => BattleLog.LastOrDefault()?.Message ?? "·•••【 Добро пожаловать в Battle Chronicles! 】•••·";
+        private BattleLogWindow? _logWindow;
+
+        // список персонажей
         private ObservableCollection<CharacterItem> _charactersList;
         public ObservableCollection<CharacterItem> CharactersList
         {
             get { return _charactersList; }
             set { SetProperty(ref _charactersList, value); }
         }
-
         private CharacterItem _newCharacterItem;
         public CharacterItem NewCharacterItem
         {
@@ -56,7 +67,9 @@ namespace BattleChronicles.ViewModels
         public IRelayCommand RedoCommand { get; }
 
         public MainWindowViewModel() 
-        { 
+        {
+            BattleLog = new ObservableCollection<LogEntry>();
+
             CharactersList = new ObservableCollection<CharacterItem>();
             CharactersList.CollectionChanged += charactersList_CollectionChanged;
 
@@ -66,8 +79,8 @@ namespace BattleChronicles.ViewModels
 
             TempSaveFile = Path.Combine(Directory.GetCurrentDirectory(), "temp.json");
 
-            UndoCommand = new RelayCommand(Undo, () => CanUndo);
-            RedoCommand = new RelayCommand(Redo, () => CanRedo);
+            UndoCommand = new RelayCommand(Undo, () => _undoStack.Count > 0);
+            RedoCommand = new RelayCommand(Redo, () => _redoStack.Count > 0);
         }
 
         public async Task CheckCorrectLastExitAsync(Window owner)
@@ -87,6 +100,35 @@ namespace BattleChronicles.ViewModels
                     restoreSnapshot(json);
                 }
 
+            }
+        }
+
+        private void AddLog(string message, LogEntryType type)
+        {
+            BattleLog.Add(new LogEntry
+            {
+                Message = message,
+                Type = type
+            });
+            OnPropertyChanged(nameof(LastLogEntry));
+            Debug.WriteLine(message);
+        }
+
+        public void ShowLogWindow()
+        {
+            if (_logWindow == null || !_logWindow.IsVisible)
+            {
+                _logWindow = new BattleLogWindow
+                {
+                    DataContext = this
+                };
+                _logWindow.Closed += (_, _) => _logWindow = null;
+                _logWindow.WindowStartupLocation = WindowStartupLocation.CenterScreen;
+                _logWindow.Show();
+            }
+            else
+            {
+                _logWindow.Activate();
             }
         }
 
@@ -110,6 +152,8 @@ namespace BattleChronicles.ViewModels
         {
             saveSnapshotForUndo();
             RoundCount++;
+
+            AddLog($"➣ Раунд {RoundCount}", LogEntryType.Info);
             //writeTempSaveFile();
         }
 
@@ -121,16 +165,27 @@ namespace BattleChronicles.ViewModels
             {
                 CharactersList.Remove(character);
             }
+            AddLog($"Все враги удалены", LogEntryType.Info);
         }
 
         public void HealAll()
         {
-            ResetFight();
+            saveSnapshotForUndo();
             foreach (var character in CharactersList)
             {
                 character.HP = character.MaxHP;
                 character.TempHP = 0;
             }
+            AddLog($"Все вылечены", LogEntryType.Info);
+            RoundCount = 0;
+            foreach (var character in CharactersList.ToList())
+            {
+                character.Initiative = 0;
+                character.LastCalc = String.Empty;
+            }
+            AddLog($"Инициатива сброшена", LogEntryType.Info);
+            AddLog($"", LogEntryType.Info);
+            AddLog($"》》》 Начало боя 《《《", LogEntryType.Info);
         }
 
         public void ResetFight()
@@ -142,6 +197,9 @@ namespace BattleChronicles.ViewModels
                 character.Initiative = 0;
                 character.LastCalc = String.Empty;
             }
+            AddLog($"Инициатива сброшена", LogEntryType.Info);
+            AddLog($"", LogEntryType.Info);
+            AddLog($"》》》 Начало боя 《《《", LogEntryType.Info);
         }
 
         public async Task SaveParty()
@@ -265,8 +323,9 @@ namespace BattleChronicles.ViewModels
                 {
                     item.InitiativeChangedEvent += sortCharactersToInit;
                     item.DeleteCharacterItemEvent += deleteCharacterItem;
-                    item.PropertyChanged += character_PropertyChanged;
-                    item.QuickHpOperationStartEvent += characterHpChanged;
+                    //item.PropertyChanged += character_PropertyChanged;
+                    item.QuickOperationStartEvent += characterHpChangeStarted;
+                    item.HpChanged += characterHpChangeFinighed;
                 }
             }
 
@@ -276,22 +335,34 @@ namespace BattleChronicles.ViewModels
                 {
                     item.InitiativeChangedEvent -= sortCharactersToInit;
                     item.DeleteCharacterItemEvent -= deleteCharacterItem;
-                    item.PropertyChanged -= character_PropertyChanged;
-                    item.QuickHpOperationStartEvent -= characterHpChanged;
-
+                    //item.PropertyChanged -= character_PropertyChanged;
+                    item.QuickOperationStartEvent -= characterHpChangeStarted;
+                    item.HpChanged -= characterHpChangeFinighed;
                 }
             }
 
             //writeTempSaveFile();
         }
 
-        private void character_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+        /*private void character_PropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
             //writeTempSaveFile();
-        }
-        private void characterHpChanged(object sender, EventArgs args)
+        }*/
+        private void characterHpChangeStarted(object sender, EventArgs args)
         {
             saveSnapshotForUndo();
+        }
+        private void characterHpChangeFinighed(object sender, HpChangedEventArgs args)
+        {
+            string actionString = args.Action switch
+            {
+                LogEntryType.Heal => "лечение",
+                LogEntryType.TempHpSet => "временные ХП",
+                LogEntryType.Damage => "урон",
+                _ => ""
+            };
+            string message = $"{((CharacterItem)sender).Name} получает {actionString}: {args.HpValue}";
+            AddLog(message, args.Action);
         }
 
         // Система undo-redo
@@ -300,7 +371,8 @@ namespace BattleChronicles.ViewModels
             var state = new AppState
             {
                 RoundCount = this.RoundCount,
-                CharactersList = this.CharactersList.ToList() 
+                CharactersList = this.CharactersList.ToList(),
+                BattleLog = this.BattleLog.ToList()
             };
 
             string json = JsonSerializer.Serialize(state);
@@ -324,13 +396,18 @@ namespace BattleChronicles.ViewModels
                 CharactersList.Clear();
                 foreach (var c in restored.CharactersList)
                     CharactersList.Add(c);
+
+                // Восстанавливаем лог
+                BattleLog.Clear();
+                foreach (var c in restored.BattleLog)
+                    BattleLog.Add(c);
             }
         }
         
         private void saveSnapshotForUndo()
         {
             _undoStack.Push(createSnapshot());
-            _redoStack.Clear(); // если хочешь "чистый" Redo после нового действия
+            _redoStack.Clear(); // Очищение Redo после нового действия
 
             // Ограничение по размеру:
             if (_undoStack.Count > _maxUndoStates)

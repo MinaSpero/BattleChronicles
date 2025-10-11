@@ -96,7 +96,8 @@ namespace BattleChronicles.Models
 
         public event EventHandler InitiativeChangedEvent;
         public event EventHandler DeleteCharacterItemEvent;
-        public event EventHandler QuickHpOperationStartEvent;
+        public event EventHandler QuickOperationStartEvent;
+        public event EventHandler<HpChangedEventArgs>? HpChanged;
 
         public CharacterItem(string name, int hp, string ac, bool isHero = false)
         {
@@ -120,10 +121,11 @@ namespace BattleChronicles.Models
 
         public void Damage()
         {
-            QuickHpOperationStartEvent?.Invoke(this, EventArgs.Empty);
+            QuickOperationStartEvent?.Invoke(this, EventArgs.Empty);
 
             int val = getIntFromEditAndClear();
-            LastCalc = "Урон:\n" + LastCalc;
+            finishHpOperation(LogEntryType.Damage, val);
+
             if (TempHP > 0)
             {
                 if (val < TempHP) TempHP -= val;
@@ -140,23 +142,23 @@ namespace BattleChronicles.Models
 
         public void Heal()
         {
-            QuickHpOperationStartEvent?.Invoke(this, EventArgs.Empty);
+            QuickOperationStartEvent?.Invoke(this, EventArgs.Empty);
             int val = getIntFromEditAndClear();
-            LastCalc = "Лечение:\n" + LastCalc;
+            finishHpOperation(LogEntryType.Heal, val);
             HP = HP + val > MaxHP ? MaxHP : HP + val;
         }
 
         public void SetTempHP()
         {
-            QuickHpOperationStartEvent?.Invoke(this, EventArgs.Empty);
+            QuickOperationStartEvent?.Invoke(this, EventArgs.Empty);
             int val = getIntFromEditAndClear();
-            LastCalc = "Временные ХП:\n" + LastCalc;
+            finishHpOperation(LogEntryType.TempHpSet, val);
             TempHP = val;
         }
 
         public void SetNote()
         {
-            QuickHpOperationStartEvent?.Invoke(this, EventArgs.Empty);
+            QuickOperationStartEvent?.Invoke(this, EventArgs.Empty);
             Note = EditString;
             EditString = string.Empty;
         }
@@ -182,6 +184,20 @@ namespace BattleChronicles.Models
             _lastCalc = log;
             EditString = string.Empty;
             return val;
+        }
+
+        private void finishHpOperation(LogEntryType hpAction, int val)
+        {
+            string actionString = hpAction switch
+            {
+                LogEntryType.Heal => "Лечение",
+                LogEntryType.TempHpSet => "Временные ХП",
+                LogEntryType.Damage => "Урон",
+                _ => ""
+            };
+            LastCalc = $"{actionString}:\n{LastCalc}";
+
+            HpChanged?.Invoke(this, new HpChangedEventArgs(hpAction, val));
         }
     }
 }

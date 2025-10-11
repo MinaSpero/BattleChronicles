@@ -10,14 +10,14 @@
         x:Class="BattleChronicles.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Icon="/Assets/logo.ico"
-        Title="BattleChronicles v0.2.1"
+        Title="BattleChronicles v0.3.1"
         Background="#FF202020">
 
         <!-- This only sets the DataContext for the previewer in an IDE,
              to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
-    <!--Design.DataContext>
+    <Design.DataContext>
         <vm:MainWindowViewModel/>
-    </Design.DataContext-->
+    </Design.DataContext>
   
   
   <DockPanel LastChildFill="True">
@@ -81,11 +81,19 @@
                 Height="35" Width="35">
           <PathIcon Height="20" Width="20"
                     Foreground="LightGreen"
-                  Data="{StaticResource heart_regular}"/>
+                  Data="{StaticResource tent_regular}"/>
         </Button>
         
       </StackPanel>
     </Grid>
+    <Button DockPanel.Dock="Top"
+            HorizontalAlignment="Stretch"
+            HorizontalContentAlignment="Left"
+            Content="{Binding LastLogEntry}" 
+            ToolTip.Tip="Открыть полную историю"
+            Command="{Binding ShowLogWindow}"
+            Background="Transparent" 
+            FontSize="12"/>
     <DockPanel DockPanel.Dock="Bottom">
       <Button DockPanel.Dock="Right"
               ToolTip.Tip="Сохранить партию"
@@ -93,7 +101,7 @@
               Margin="5 0">
         <PathIcon Height="20" Width="20"
                   Data="{StaticResource save_regular}"
-                  Foreground="LightBlue"/>
+                  Foreground="#2bbcff"/>
       </Button>
       <Button DockPanel.Dock="Left"
               ToolTip.Tip="Открыть сохраненную партию"
@@ -101,7 +109,7 @@
               Margin="5 0">
         <PathIcon Height="20" Width="20"
                   Data="{StaticResource folder_open_regular}"
-                  Foreground="LightBlue"/>
+                  Foreground="#2bbcff"/>
       </Button>
       <Button HorizontalAlignment="Stretch"
               Margin="0 5"
@@ -149,22 +157,31 @@
         </ListBox.ItemsPanel>
         <ListBox.Styles>
           <Style Selector="ListBoxItem">
-            <Setter Property="Padding" Value="2" />
+            <Setter Property="Padding" Value="2"/>
             <Setter Property="CornerRadius" Value="10"/>
           </Style>
+          <Style Selector="ListBoxItem:selected">
+            <Setter Property="Padding" Value="15 2 2 2"/>
+          </Style>
+          
           <Style Selector="Border">
             <Setter Property="Background" Value="#FF303030"/>
           </Style>
           <!-- Герои -->
           <Style Selector="Border.hero">
-            <Setter Property="Background" Value="#FF263d15"/>
+            <Setter Property="Background" Value="#FFC1A46B"/>
+          </Style>
+          <Style Selector="TextBlock.hero">
+            <Setter Property="Foreground" Value="#FFdbbc7f"/>
           </Style>
         </ListBox.Styles>
+        <!--Шаблон персонажа-->
         <ListBox.ItemTemplate>
           <DataTemplate DataType="{x:Type model:CharacterItem}">
             <Border CornerRadius="8"
                     Margin="2" Padding="5"
                     Classes.hero="{Binding IsHero}">
+              <!--Контекстное меню персонажа-->
               <Border.ContextMenu>
                 <ContextMenu>
                   <MenuItem Header="Редактировать" Command="{Binding Edit}">
@@ -179,23 +196,24 @@
                   </MenuItem>
                 </ContextMenu>
               </Border.ContextMenu>
-              <Grid ColumnDefinitions="35, Auto, *, Auto, 100, 35" RowDefinitions="Auto, Auto, Auto">
+              <!--ПАНЕЛЬ ПЕРСОНАЖА-->
+              <Grid ColumnDefinitions="35, Auto, *, Auto, 100, 35" RowDefinitions="Auto, Auto">
                 <!--<TextBlock Grid.Column="0" Grid.Row="0" Grid.ColumnSpan="5"
                            IsVisible="{Binding Note, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                            Text="{Binding Note}"
                            FontSize="9"
                            HorizontalAlignment="Left"
                            VerticalAlignment="Bottom"/>-->
-                <ProgressBar Grid.Column="0" Grid.Row="1" Grid.ColumnSpan="6"
-                             Margin="0 5"
+                <ProgressBar Grid.Column="0" Grid.Row="0" Grid.ColumnSpan="6" Grid.RowSpan="2"
+                             Margin="-3"
                              Minimum="0"
                              Maximum="{Binding MaxHP}"
                              Value="{Binding HP}"
-                             Height="5"
-                             Foreground="LimeGreen"
-                             Background="DarkRed"
-                             CornerRadius="4"/>
-                <Button Grid.Column="0" Grid.Row="2"
+                             VerticalAlignment="Stretch"
+                             Foreground="#2E5939"
+                             Background="#703232"
+                             CornerRadius="6"/>
+                <Button Grid.Column="0" Grid.Row="1"
                         ToolTip.Tip="Инициатива"
                         Content="{Binding Initiative}">
                   <Button.Flyout>
@@ -210,18 +228,28 @@
                     </Flyout>
                   </Button.Flyout>
                 </Button>
-                <Grid Grid.Column="1" Grid.Row="2"
+                <Grid Grid.Column="1" Grid.Row="1"
                       Margin="5" Width="50"
                       IsVisible="{Binding AC, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
                   <!--<Rectangle Height="30" Fill="{StaticResource shield}"/>-->
-                  <PathIcon Height="30" Width="30" Foreground="#70FFFFFF" Data="{StaticResource shield_regular}"/>
-                  <TextBlock Text="{Binding AC}"
-                              HorizontalAlignment="Center"/>
+                  <PathIcon Height="30" Width="40" 
+                            Foreground="#70FFFFFF" 
+                            Data="{StaticResource shield_regular}" 
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"/>
+                  <Viewbox Stretch="Uniform"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Height="20" Width="22">
+                    <TextBlock Text="{Binding AC}"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Center" />
+                  </Viewbox>
                 </Grid>
                 <StackPanel Orientation="Vertical"
-                            Grid.Column="2" Grid.Row="2"
+                            Grid.Column="2" Grid.Row="1"
                             VerticalAlignment="Center" MaxHeight="60">
-                  <TextBlock 
+                  <TextBlock Classes.hero="{Binding IsHero}"
                            Text="{Binding Name}"
                            HorizontalAlignment="Center"
                            TextWrapping="Wrap"/>
@@ -233,13 +261,13 @@
                            VerticalAlignment="Top"
                            IsVisible="{Binding Note, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
                 </StackPanel>
-                <PathIcon Grid.Column="3" Grid.Row="2"
+                <PathIcon Grid.Column="3" Grid.Row="1"
                           ToolTip.Tip="{Binding Description}"
                           IsVisible="{Binding Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                           Height="20" Width="20"
                           Foreground="#90FFFFFF"
                           Data="{StaticResource book_regular}"/>
-                <StackPanel Grid.Column="4" Grid.Row="2"
+                <StackPanel Grid.Column="4" Grid.Row="1"
                             Orientation="Horizontal"
                             HorizontalAlignment="Center">
                   <TextBlock Text="{Binding HP}"
@@ -255,7 +283,7 @@
                              FontSize="10"
                              VerticalAlignment="Bottom"/>
                 </StackPanel>
-                <Button Grid.Column="5" Grid.Row="2"
+                <Button Grid.Column="5" Grid.Row="1"
                         Width="35" Height="35"
                         HorizontalContentAlignment="Center">
                   <Rectangle Height="25" Width="25" Fill="{StaticResource fight}"/>

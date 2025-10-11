@@ -12,6 +12,7 @@ namespace BattleChronicles.Models
     {
         public int RoundCount { get; set; }
         public List<CharacterItem> CharactersList { get; set; } = new();
+        public List<LogEntry> BattleLog { get; set; } = new();
     }
 
 }

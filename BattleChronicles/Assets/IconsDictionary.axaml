@@ -4,7 +4,7 @@
   <Design.PreviewWith>
     <StackPanel Orientation="Vertical">
       <PathIcon Height="30" Width="30" 
-                Data="{StaticResource arrow_redo_regular}"/>
+                Data="{StaticResource tent_regular}"/>
       <Rectangle Height="30" Width="30" 
                  Fill="{StaticResource frame}"/>
     </StackPanel>
