@@ -10,7 +10,7 @@
         x:Class="BattleChronicles.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Icon="/Assets/logo.ico"
-        Title="BattleChronicles v0.3.1"
+        Title="BattleChronicles v0.3.3"
         Background="#FF202020">
 
         <!-- This only sets the DataContext for the previewer in an IDE,
@@ -262,11 +262,17 @@
                            IsVisible="{Binding Note, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
                 </StackPanel>
                 <PathIcon Grid.Column="3" Grid.Row="1"
-                          ToolTip.Tip="{Binding Description}"
                           IsVisible="{Binding Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                           Height="20" Width="20"
                           Foreground="#90FFFFFF"
-                          Data="{StaticResource book_regular}"/>
+                          Data="{StaticResource book_regular}">
+                    <ToolTip.Tip>
+                        <Border Background="Transparent" Padding="5">
+						    <TextBlock Text="{Binding Description}"
+                                       FontFamily="Consolas, Courier New, monospace"/>
+                        </Border>
+                    </ToolTip.Tip>
+                </PathIcon>
                 <StackPanel Grid.Column="4" Grid.Row="1"
                             Orientation="Horizontal"
                             HorizontalAlignment="Center">
@@ -321,7 +327,8 @@
                         <TextBlock Text="{Binding LastCalc}"
                                    IsVisible="{Binding LastCalc, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                                    FontSize="10"
-                                   FontStyle="Italic"/>
+                                   FontStyle="Italic"
+                                   TextWrapping="Wrap"/>
                       </StackPanel>
                     </Flyout>
                   </Button.Flyout>

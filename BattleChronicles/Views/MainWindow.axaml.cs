@@ -21,7 +21,7 @@ namespace BattleChronicles.Views
             this.Closing += MainWindow_Closing;
         }
 
-        private async  void MainWindow_Closing(object? sender, WindowClosingEventArgs e)
+        private async void MainWindow_Closing(object? sender, WindowClosingEventArgs e)
         {
             if (_isClosingConfirmed || ((MainWindowViewModel)DataContext).CharactersList.Count == 0)
             {
@@ -44,7 +44,7 @@ namespace BattleChronicles.Views
 
                 if (res == ButtonResult.Yes)
                 {
-                    await((MainWindowViewModel)DataContext).SaveParty();
+                    await ((MainWindowViewModel)DataContext).SaveParty();
                     _isClosingConfirmed = true;
                     this.Close(); // теперь реально закрываем
                 }
@@ -58,6 +58,14 @@ namespace BattleChronicles.Views
                     // Cancel - остаёмся в программе
                 }
             }
+        }
+
+        private void TextBlock_ActualThemeVariantChanged(object? sender, System.EventArgs e)
+        {
+        }
+
+        private void TextBlock_ActualThemeVariantChanged_1(object? sender, System.EventArgs e)
+        {
         }
     }
 }

@@ -2,6 +2,7 @@
 using BattleChronicles.ViewModels;
 using CommunityToolkit.Mvvm.ComponentModel;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -97,7 +98,7 @@ namespace BattleChronicles.Models
         public event EventHandler InitiativeChangedEvent;
         public event EventHandler DeleteCharacterItemEvent;
         public event EventHandler QuickOperationStartEvent;
-        public event EventHandler<HpChangedEventArgs>? HpChanged;
+        public event EventHandler<CharacterActionEventArgs>? QuickOperationFinishEvent;
 
         public CharacterItem(string name, int hp, string ac, bool isHero = false)
         {
@@ -121,39 +122,56 @@ namespace BattleChronicles.Models
 
         public void Damage()
         {
+            if (String.IsNullOrEmpty(EditString)) return;
+
             QuickOperationStartEvent?.Invoke(this, EventArgs.Empty);
 
             int val = getIntFromEditAndClear();
-            finishHpOperation(LogEntryType.Damage, val);
 
             if (TempHP > 0)
             {
-                if (val < TempHP) TempHP -= val;
+                int tempVal = val;
+                if (tempVal < TempHP) TempHP -= tempVal;
                 else
                 {
-                    val -= (int)TempHP;
+                    tempVal -= (int)TempHP;
                     TempHP = 0;
-                    HP -= val;
+                    HP -= tempVal;
                 }
             }
             else HP -= val;
-            if (HP < 0 && MaxHP + HP > 0) HP = 0;
+
+            string addNote = "";
+            if (HP <= 0 && MaxHP + HP > 0)
+            {
+                HP = 0;
+                addNote = " и УМИРАЕТ";
+            }
+            if (HP < 0)
+            {
+                addNote = " и УМИРАЕТ НАСОВСЕМ";
+            }
+            finishQuickOperation(LogEntryType.Damage, val.ToString()+addNote);
         }
 
         public void Heal()
         {
+            if (String.IsNullOrEmpty(EditString)) return;
+
             QuickOperationStartEvent?.Invoke(this, EventArgs.Empty);
             int val = getIntFromEditAndClear();
-            finishHpOperation(LogEntryType.Heal, val);
             HP = HP + val > MaxHP ? MaxHP : HP + val;
+            finishQuickOperation(LogEntryType.Heal, val.ToString());
         }
 
         public void SetTempHP()
         {
+            if (String.IsNullOrEmpty(EditString)) return;
+
             QuickOperationStartEvent?.Invoke(this, EventArgs.Empty);
             int val = getIntFromEditAndClear();
-            finishHpOperation(LogEntryType.TempHpSet, val);
             TempHP = val;
+            finishQuickOperation(LogEntryType.TempHpSet, val.ToString());
         }
 
         public void SetNote()
@@ -161,6 +179,7 @@ namespace BattleChronicles.Models
             QuickOperationStartEvent?.Invoke(this, EventArgs.Empty);
             Note = EditString;
             EditString = string.Empty;
+            finishQuickOperation(LogEntryType.Info, Note);
         }
 
         public void Edit()
@@ -180,24 +199,64 @@ namespace BattleChronicles.Models
 
         private int getIntFromEditAndClear()
         {
-            int val = DamageParser.Parse(EditString, out string log);
+            int val = StatHelper.Parse(EditString, out string log);
             _lastCalc = log;
             EditString = string.Empty;
             return val;
         }
 
-        private void finishHpOperation(LogEntryType hpAction, int val)
+        private void finishQuickOperation(LogEntryType action, string val)
         {
-            string actionString = hpAction switch
+            string actionString = action switch
             {
                 LogEntryType.Heal => "Лечение",
                 LogEntryType.TempHpSet => "Временные ХП",
                 LogEntryType.Damage => "Урон",
                 _ => ""
             };
-            LastCalc = $"{actionString}:\n{LastCalc}";
+            if ( action == LogEntryType.Info ) LastCalc = val;
+            else LastCalc = $"{actionString}:\n{LastCalc}";
 
-            HpChanged?.Invoke(this, new HpChangedEventArgs(hpAction, val));
+            string actionForLogString = action switch
+            {
+                LogEntryType.Heal => " получает лечение",
+                LogEntryType.TempHpSet => " получает временные ХП",
+                LogEntryType.Damage => " получает урон",
+                _ => ""
+            };
+
+            if (val != "")
+            {
+                string message = $"{Name}{actionForLogString}: {val}";
+                QuickOperationFinishEvent?.Invoke(this, new CharacterActionEventArgs(action, message));
+            }
+        }
+
+        public void FormatSelectedStats(object? parameter)
+        {
+            if (parameter is not Avalonia.Controls.TextBox textBox)
+                return;
+
+            string selected = string.IsNullOrWhiteSpace(textBox.SelectedText)
+                ? textBox.Text ?? ""
+                : textBox.SelectedText;
+
+            string formatted = StatHelper.FormatStats(selected);
+
+            if (!string.IsNullOrWhiteSpace(textBox.SelectedText))
+            {
+                int start = textBox.SelectionStart;
+                int end = textBox.SelectionEnd;
+                if (end < start) (end, start) = (start, end);
+                textBox.Text = textBox.Text.Remove(start, end - start)
+                    .Insert(start, formatted);
+                textBox.SelectionStart = start;
+                textBox.SelectionEnd = start + formatted.Length;
+            }
+            else
+            {
+                textBox.Text = formatted;
+            }
         }
     }
 }

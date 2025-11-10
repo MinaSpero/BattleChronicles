@@ -20,7 +20,7 @@
       </ListBox.Styles>
       <ListBox.ItemTemplate>
         <DataTemplate>
-          <TextBlock Text="{Binding Message}">
+          <TextBlock Text="{Binding Message}" TextWrapping="Wrap">
             <TextBlock.Styles>
               <Style Selector="TextBlock">
                 <Setter Property="Foreground"

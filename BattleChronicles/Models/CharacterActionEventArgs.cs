@@ -8,14 +8,14 @@ namespace BattleChronicles.Models
 {
     
 
-    public class HpChangedEventArgs : EventArgs
+    public class CharacterActionEventArgs : EventArgs
     {
         public LogEntryType Action { get; }
-        public int HpValue { get; }
-        public HpChangedEventArgs(LogEntryType action, int hpValue)
+        public string Message { get; }
+        public CharacterActionEventArgs(LogEntryType action, string message)
         {
             Action = action;
-            HpValue = hpValue;
+            Message = message;
         }
     }
 }

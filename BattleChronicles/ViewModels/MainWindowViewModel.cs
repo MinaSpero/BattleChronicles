@@ -325,7 +325,7 @@ namespace BattleChronicles.ViewModels
                     item.DeleteCharacterItemEvent += deleteCharacterItem;
                     //item.PropertyChanged += character_PropertyChanged;
                     item.QuickOperationStartEvent += characterHpChangeStarted;
-                    item.HpChanged += characterHpChangeFinighed;
+                    item.QuickOperationFinishEvent += characterHpChangeFinighed;
                 }
             }
 
@@ -337,7 +337,7 @@ namespace BattleChronicles.ViewModels
                     item.DeleteCharacterItemEvent -= deleteCharacterItem;
                     //item.PropertyChanged -= character_PropertyChanged;
                     item.QuickOperationStartEvent -= characterHpChangeStarted;
-                    item.HpChanged -= characterHpChangeFinighed;
+                    item.QuickOperationFinishEvent -= characterHpChangeFinighed;
                 }
             }
 
@@ -352,17 +352,9 @@ namespace BattleChronicles.ViewModels
         {
             saveSnapshotForUndo();
         }
-        private void characterHpChangeFinighed(object sender, HpChangedEventArgs args)
+        private void characterHpChangeFinighed(object sender, CharacterActionEventArgs args)
         {
-            string actionString = args.Action switch
-            {
-                LogEntryType.Heal => "лечение",
-                LogEntryType.TempHpSet => "временные ХП",
-                LogEntryType.Damage => "урон",
-                _ => ""
-            };
-            string message = $"{((CharacterItem)sender).Name} получает {actionString}: {args.HpValue}";
-            AddLog(message, args.Action);
+            AddLog(args.Message, args.Action);
         }
 
         // Система undo-redo
@@ -401,6 +393,7 @@ namespace BattleChronicles.ViewModels
                 BattleLog.Clear();
                 foreach (var c in restored.BattleLog)
                     BattleLog.Add(c);
+                OnPropertyChanged(nameof(LastLogEntry));
             }
         }
         

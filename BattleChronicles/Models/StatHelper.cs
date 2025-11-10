@@ -7,7 +7,7 @@ using System.Text.RegularExpressions;
 
 namespace BattleChronicles.Models
 {
-    public static class DamageParser
+    public static class StatHelper
     {
         private static Random rng = new Random();
 
@@ -25,7 +25,7 @@ namespace BattleChronicles.Models
             // 1. сначала броски кубов (XdY или XкY)
             for (int i = 0; i < tokens.Count; i++)
             {
-                if (Regex.IsMatch(tokens[i], @"^\d+[dкDК]\d+$", RegexOptions.IgnoreCase))
+                if (Regex.IsMatch(tokens[i], @"^\d?[dкDК]\d+$", RegexOptions.IgnoreCase))
                 {
                     int rolled = RollDice(tokens[i], out string diceLog);
                     logBuilder.AppendLine($"{tokens[i]} = {diceLog}");
@@ -78,7 +78,11 @@ namespace BattleChronicles.Models
             log = "[]";
             // поддержка XdY и XкY
             var parts = Regex.Split(token, "[dкDК]", RegexOptions.IgnoreCase);
-            if ( !int.TryParse(parts[0], out int count)) return 0;
+            if (!int.TryParse(parts[0], out int count)) 
+            {
+                if (parts[0] == "") count = 1;
+                else return 0;
+            }
             if ( !int.TryParse(parts[1], out int sides)) return 0;
 
             var rolls = new List<int>();
@@ -132,6 +136,53 @@ namespace BattleChronicles.Models
                 result.Add(number);
 
             return result;
+        }
+
+        public static string FormatStats(string input)
+        {
+            if (string.IsNullOrWhiteSpace(input))
+                return "";
+
+            // Заменяем длинное тире на обычное, чистим лишние пробелы
+            input = input.Replace("−", "-");
+            input = Regex.Replace(input, @"\s+", " ").Trim();
+
+            // Находим пары вида: "СИЛ 15 (+2)" или "Сил 7 (-2)"
+            var regex = new Regex(@"(СИЛ|Сил|ЛОВ|Лов|ТЕЛ|Тел|ИНТ|Инт|МДР|Мдр|ХАР|Хар)\s*(\d+)\s*\(([+-]?\d+)\)");
+            var matches = regex.Matches(input);
+            if (matches.Count == 0)
+                return input;
+
+            // Фиксированный порядок
+            var order = new[] { "СИЛ", "ЛОВ", "ТЕЛ", "ИНТ", "МДР", "ХАР" };
+            var values = new Dictionary<string, (string val, string mod)>();
+
+            foreach (Match m in matches)
+            {
+                string key = m.Groups[1].Value.ToUpper();
+                string val = m.Groups[2].Value;
+                string mod = m.Groups[3].Value.StartsWith("+") || m.Groups[3].Value.StartsWith("-")
+                    ? m.Groups[3].Value
+                    : $"+{m.Groups[3].Value}";
+                values[key] = (val, mod);
+            }
+
+            // Формируем таблицу
+            const int columnWidth = 5;
+
+            string header = string.Join("", order.Select(k => k.PadLeft(columnWidth)));
+            string numbers = string.Join("", order.Select(k =>
+                values.ContainsKey(k)
+                    ? values[k].val.PadLeft(columnWidth)
+                    : "".PadLeft(columnWidth)
+            ));
+            string mods = string.Join("", order.Select(k =>
+                values.ContainsKey(k)
+                    ? $"({values[k].mod})".PadLeft(columnWidth)
+                    : "".PadLeft(columnWidth)
+            ));
+
+            return $"{header[1..]}\n{numbers[2..]}\n{mods[1..]}";
         }
     }
 

@@ -69,10 +69,20 @@
     <TextBox Text="{Binding Description, UpdateSourceTrigger=LostFocus}"
              Grid.Row="7"
              Grid.Column="1"
+             x:Name="StatsBox"
              VerticalAlignment="Stretch"
              VerticalContentAlignment="Top"
              AcceptsReturn="True"
              TextWrapping="Wrap"
-             ScrollViewer.VerticalScrollBarVisibility="Auto"/>
+             FontFamily="Consolas, Courier New, monospace"
+             ScrollViewer.VerticalScrollBarVisibility="Auto">
+        <TextBox.ContextMenu>
+        <ContextMenu>
+            <MenuItem Header="Форматировать статы"
+                      Command="{Binding FormatSelectedStats}"
+                      CommandParameter="{Binding #StatsBox}"/>
+        </ContextMenu>
+    </TextBox.ContextMenu>
+    </TextBox>
   </Grid>
 </Window>
