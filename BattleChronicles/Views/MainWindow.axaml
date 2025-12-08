@@ -10,7 +10,7 @@
         x:Class="BattleChronicles.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Icon="/Assets/logo.ico"
-        Title="BattleChronicles v0.3.3"
+        Title="BattleChronicles v0.3.4"
         Background="#FF202020">
 
         <!-- This only sets the DataContext for the previewer in an IDE,
@@ -159,6 +159,7 @@
           <Style Selector="ListBoxItem">
             <Setter Property="Padding" Value="2"/>
             <Setter Property="CornerRadius" Value="10"/>
+
           </Style>
           <Style Selector="ListBoxItem:selected">
             <Setter Property="Padding" Value="15 2 2 2"/>
@@ -213,21 +214,7 @@
                              Foreground="#2E5939"
                              Background="#703232"
                              CornerRadius="6"/>
-                <Button Grid.Column="0" Grid.Row="1"
-                        ToolTip.Tip="Инициатива"
-                        Content="{Binding Initiative}">
-                  <Button.Flyout>
-                    <Flyout Placement="BottomEdgeAlignedLeft">
-                      <StackPanel Orientation="Vertical"
-                                  Width="150">
-                        <NumericUpDown Value="{Binding Initiative, TargetNullValue='0', UpdateSourceTrigger=LostFocus}"
-                                       HorizontalAlignment="Stretch"
-                                       Minimum="0"
-                                       Maximum="30"/>
-                      </StackPanel>
-                    </Flyout>
-                  </Button.Flyout>
-                </Button>
+                  <!--КД-->
                 <Grid Grid.Column="1" Grid.Row="1"
                       Margin="5" Width="50"
                       IsVisible="{Binding AC, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
@@ -246,6 +233,7 @@
                               VerticalAlignment="Center" />
                   </Viewbox>
                 </Grid>
+                  <!--Имя и Примечание-->
                 <StackPanel Orientation="Vertical"
                             Grid.Column="2" Grid.Row="1"
                             VerticalAlignment="Center" MaxHeight="60">
@@ -261,18 +249,7 @@
                            VerticalAlignment="Top"
                            IsVisible="{Binding Note, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
                 </StackPanel>
-                <PathIcon Grid.Column="3" Grid.Row="1"
-                          IsVisible="{Binding Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                          Height="20" Width="20"
-                          Foreground="#90FFFFFF"
-                          Data="{StaticResource book_regular}">
-                    <ToolTip.Tip>
-                        <Border Background="Transparent" Padding="5">
-						    <TextBlock Text="{Binding Description}"
-                                       FontFamily="Consolas, Courier New, monospace"/>
-                        </Border>
-                    </ToolTip.Tip>
-                </PathIcon>
+                  <!--Здоровье персонажа-->
                 <StackPanel Grid.Column="4" Grid.Row="1"
                             Orientation="Horizontal"
                             HorizontalAlignment="Center">
@@ -289,6 +266,43 @@
                              FontSize="10"
                              VerticalAlignment="Bottom"/>
                 </StackPanel>
+                  <!--Серая закраска на персонаже вне инициативы-->
+                <Border Grid.Column="0" Grid.Row="0" Grid.ColumnSpan="6" Grid.RowSpan="2"
+					    Margin="-3" CornerRadius="6"
+                        Background="#303030"
+                        Opacity="0.6"
+                        IsVisible="{Binding Initiative, Converter={StaticResource NotInInitiativeConverter}}">
+                </Border>
+                  <!--Доп инфо - всплывающий текст-->
+                <PathIcon Grid.Column="3" Grid.Row="1"
+                          IsVisible="{Binding Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                          Height="20" Width="20"
+                          Foreground="#90FFFFFF"
+                          Data="{StaticResource book_regular}">
+                    <ToolTip.Tip>
+                        <Border Background="Transparent" Padding="5">
+						    <TextBlock Text="{Binding Description}"
+                                       FontFamily="Consolas, Courier New, monospace"/>
+                        </Border>
+                    </ToolTip.Tip>
+                </PathIcon>
+                  <!--Инициатива-->
+                <Button Grid.Column="0" Grid.Row="1"
+                        ToolTip.Tip="Инициатива"
+                        Content="{Binding Initiative}">
+                  <Button.Flyout>
+                    <Flyout Placement="BottomEdgeAlignedLeft">
+                      <StackPanel Orientation="Vertical"
+                                  Width="150">
+                        <NumericUpDown Value="{Binding Initiative, TargetNullValue='0', UpdateSourceTrigger=LostFocus}"
+                                       HorizontalAlignment="Stretch"
+                                       Minimum="0"
+                                       Maximum="30"/>
+                      </StackPanel>
+                    </Flyout>
+                  </Button.Flyout>
+                </Button>
+                  <!--Меню управления персонажа-->
                 <Button Grid.Column="5" Grid.Row="1"
                         Width="35" Height="35"
                         HorizontalContentAlignment="Center">

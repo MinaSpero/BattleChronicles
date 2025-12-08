@@ -81,6 +81,13 @@
             <MenuItem Header="Форматировать статы"
                       Command="{Binding FormatSelectedStats}"
                       CommandParameter="{Binding #StatsBox}"/>
+            <Separator/>
+            <MenuItem Header="ПРОПИСНЫЕ"
+                      Command="{Binding FormatSelectedToUpper}"
+                      CommandParameter="{Binding #StatsBox}"/>
+            <MenuItem Header="строчные"
+                      Command="{Binding FormatSelectedToLower}"
+                      CommandParameter="{Binding #StatsBox}"/>
         </ContextMenu>
     </TextBox.ContextMenu>
     </TextBox>

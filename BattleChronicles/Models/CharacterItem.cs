@@ -248,8 +248,59 @@ namespace BattleChronicles.Models
                 int start = textBox.SelectionStart;
                 int end = textBox.SelectionEnd;
                 if (end < start) (end, start) = (start, end);
-                textBox.Text = textBox.Text.Remove(start, end - start)
-                    .Insert(start, formatted);
+                textBox.Text = textBox.Text.Remove(start, end - start).Insert(start, formatted);
+                textBox.SelectionStart = start;
+                textBox.SelectionEnd = start + formatted.Length;
+            }
+            else
+            {
+                textBox.Text = formatted;
+            }
+        }
+
+        public void FormatSelectedToUpper(object? parameter)
+        {
+            if (parameter is not Avalonia.Controls.TextBox textBox)
+                return;
+
+            string selected = string.IsNullOrWhiteSpace(textBox.SelectedText)
+                ? textBox.Text ?? ""
+                : textBox.SelectedText;
+
+            string formatted = selected.ToUpper();
+
+            if (!string.IsNullOrWhiteSpace(textBox.SelectedText))
+            {
+                int start = textBox.SelectionStart;
+                int end = textBox.SelectionEnd;
+                if (end < start) (end, start) = (start, end);
+                textBox.Text = textBox.Text.Remove(start, end - start).Insert(start, formatted);
+                textBox.SelectionStart = start;
+                textBox.SelectionEnd = start + formatted.Length;
+            }
+            else
+            {
+                textBox.Text = formatted;
+            }
+        }
+
+        public void FormatSelectedToLower(object? parameter)
+        {
+            if (parameter is not Avalonia.Controls.TextBox textBox)
+                return;
+
+            string selected = string.IsNullOrWhiteSpace(textBox.SelectedText)
+                ? textBox.Text ?? ""
+                : textBox.SelectedText;
+
+            string formatted = selected.ToLower();
+
+            if (!string.IsNullOrWhiteSpace(textBox.SelectedText))
+            {
+                int start = textBox.SelectionStart;
+                int end = textBox.SelectionEnd;
+                if (end < start) (end, start) = (start, end);
+                textBox.Text = textBox.Text.Remove(start, end - start).Insert(start, formatted);
                 textBox.SelectionStart = start;
                 textBox.SelectionEnd = start + formatted.Length;
             }

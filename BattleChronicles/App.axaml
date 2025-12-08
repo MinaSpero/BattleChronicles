@@ -38,6 +38,7 @@
   <Application.Resources>
     <ResourceDictionary>
       <converters:LogColorConverter x:Key="LogColorConverter"/>
+      <converters:NotInInitiativeConverter x:Key="NotInInitiativeConverter"/>
       <ResourceDictionary.MergedDictionaries>
         <ResourceInclude Source="avares://BattleChronicles/Assets/IconsDictionary.axaml" />
       </ResourceDictionary.MergedDictionaries>

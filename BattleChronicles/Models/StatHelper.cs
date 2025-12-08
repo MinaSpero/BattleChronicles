@@ -184,6 +184,7 @@ namespace BattleChronicles.Models
 
             return $"{header[1..]}\n{numbers[2..]}\n{mods[1..]}";
         }
+    
     }
 
 }
