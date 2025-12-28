@@ -168,6 +168,13 @@ namespace BattleChronicles.ViewModels
             AddLog($"Все враги удалены", LogEntryType.Info);
         }
 
+        public void DeleteAll()
+        {
+            saveSnapshotForUndo();
+            CharactersList.Clear();
+            AddLog($"Список очищен", LogEntryType.Info);
+        }
+
         public void HealAll()
         {
             saveSnapshotForUndo();
@@ -177,15 +184,6 @@ namespace BattleChronicles.ViewModels
                 character.TempHP = 0;
             }
             AddLog($"Все вылечены", LogEntryType.Info);
-            RoundCount = 0;
-            foreach (var character in CharactersList.ToList())
-            {
-                character.Initiative = 0;
-                character.LastCalc = String.Empty;
-            }
-            AddLog($"Инициатива сброшена", LogEntryType.Info);
-            AddLog($"", LogEntryType.Info);
-            AddLog($"》》》 Начало боя 《《《", LogEntryType.Info);
         }
 
         public void ResetFight()
@@ -198,6 +196,14 @@ namespace BattleChronicles.ViewModels
                 character.LastCalc = String.Empty;
             }
             AddLog($"Инициатива сброшена", LogEntryType.Info);
+            AddLog($"", LogEntryType.Info);
+            AddLog($"》》》 Начало боя 《《《", LogEntryType.Info);
+        }
+
+        public void ResetRounds()
+        {
+            saveSnapshotForUndo();
+            RoundCount = 0;
             AddLog($"", LogEntryType.Info);
             AddLog($"》》》 Начало боя 《《《", LogEntryType.Info);
         }

@@ -164,6 +164,14 @@ namespace BattleChronicles.Models
             finishQuickOperation(LogEntryType.Heal, val.ToString());
         }
 
+        public void HealFull()
+        {
+            QuickOperationStartEvent?.Invoke(this, EventArgs.Empty);
+            HP = MaxHP;
+            TempHP = 0;
+            finishQuickOperation(LogEntryType.Heal, "здоровье восстановлено");
+        }
+
         public void SetTempHP()
         {
             if (String.IsNullOrEmpty(EditString)) return;

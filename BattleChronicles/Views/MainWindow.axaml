@@ -10,7 +10,7 @@
         x:Class="BattleChronicles.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Icon="/Assets/logo.ico"
-        Title="BattleChronicles v0.3.4"
+        Title="BattleChronicles v0.3.5"
         Background="#FF202020">
 
         <!-- This only sets the DataContext for the previewer in an IDE,
@@ -21,13 +21,75 @@
   
   
   <DockPanel LastChildFill="True">
+      <Menu DockPanel.Dock="Top" Height="20">
+		  <MenuItem Header="Файл" FontSize="12">
+              <MenuItem Header="Открыть..." 
+                        Command="{Binding OpenParty}">
+                  <MenuItem.Icon>
+					  <PathIcon Height="20" Width="20"
+                                Data="{StaticResource folder_open_regular}"
+                                Foreground="#2bbcff"/>
+                  </MenuItem.Icon>
+              </MenuItem>
+			  <MenuItem Header="Сохранить..." 
+                        Command="{Binding SaveParty}">
+                  <MenuItem.Icon>
+					  <PathIcon Height="20" Width="20"
+                                Data="{StaticResource save_regular}"
+                                Foreground="#2bbcff"/>
+                  </MenuItem.Icon>
+              </MenuItem>
+          </MenuItem>
+          <MenuItem Header="Игра" FontSize="12">
+			  <MenuItem Header="Сбросить раунды"
+                        Command="{Binding ResetRounds}">
+                  <MenuItem.Icon>
+					  <PathIcon Height="20" Width="20"
+                                Data="{StaticResource arrow_rotate_counterclockwise_regular}"/>
+                  </MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="Сбросить инициативу и раунды"
+                        Command="{Binding ResetFight}">
+				  <MenuItem.Icon>
+					  <PathIcon Height="20" Width="20"
+                                Data="{StaticResource arrow_sync_regular}"/>
+                  </MenuItem.Icon>
+              </MenuItem>
+              <Separator/>
+              <MenuItem Header="Удалить только врагов"
+                        Command="{Binding DeleteAllEnemies}">
+                  <MenuItem.Icon>
+					  <PathIcon Height="15" Width="15"
+                                Foreground="LightCoral"
+                                Data="{StaticResource dismiss_regular}"/>
+                  </MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="Удалить всех"
+                        Command="{Binding DeleteAll}">
+				  <MenuItem.Icon>
+					  <PathIcon Height="15" Width="15"
+                                Foreground="Red"
+                                Data="{StaticResource dismiss_regular}"/>
+                  </MenuItem.Icon>
+              </MenuItem>
+              <Separator/>
+              <MenuItem Header="Вылечить всех"
+                        Command="{Binding HealAll}">
+                <MenuItem.Icon>
+					<PathIcon Height="20" Width="20"
+                              Foreground="LightGreen"
+                              Data="{StaticResource tent_regular}"/>
+                </MenuItem.Icon>
+              </MenuItem>
+          </MenuItem>
+      </Menu>
     <Grid DockPanel.Dock="Top" 
           ColumnDefinitions="*, *, *"
           Margin="5">
       <StackPanel Grid.Column="0"
                   Orientation="Horizontal"
                   Spacing="5">
-        <Button ToolTip.Tip="Удалить всех врагов"
+        <Button ToolTip.Tip="Удалить врагов"
                 Command="{Binding DeleteAllEnemies}"
                 Height="35" Width="35">
           <PathIcon Height="15" Width="15"
@@ -95,7 +157,7 @@
             Background="Transparent" 
             FontSize="12"/>
     <DockPanel DockPanel.Dock="Bottom">
-      <Button DockPanel.Dock="Right"
+      <!--<Button DockPanel.Dock="Right"
               ToolTip.Tip="Сохранить партию"
               Command="{Binding SaveParty}"
               Margin="5 0">
@@ -110,9 +172,9 @@
         <PathIcon Height="20" Width="20"
                   Data="{StaticResource folder_open_regular}"
                   Foreground="#2bbcff"/>
-      </Button>
+      </Button>-->
       <Button HorizontalAlignment="Stretch"
-              Margin="0 5"
+              Margin="5"
               ToolTip.Tip="Добавить персонажа">
         <PathIcon Height="20" Width="20"
                   Data="{StaticResource add_circle_regular}"/>
@@ -188,6 +250,13 @@
                   <MenuItem Header="Редактировать" Command="{Binding Edit}">
                     <MenuItem.Icon>
                       <PathIcon Height="20" Width="20" Foreground="White" Data="{StaticResource edit_regular}"/>
+                    </MenuItem.Icon>
+                  </MenuItem>
+                  <MenuItem Header="Вылечить" Command="{Binding HealFull}">
+					<MenuItem.Icon>
+                        <PathIcon Height="20" Width="20"
+                                Foreground="LightGreen"
+                                Data="{StaticResource tent_regular}"/>  
                     </MenuItem.Icon>
                   </MenuItem>
                   <MenuItem Header="Удалить" Command="{Binding Delete}">
