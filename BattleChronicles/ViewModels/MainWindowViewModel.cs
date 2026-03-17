@@ -1,28 +1,31 @@
 ﻿using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.OpenGL;
 using Avalonia.Platform.Storage;
 using BattleChronicles.Models;
-using MsBox.Avalonia.Enums;
+using BattleChronicles.Views;
+using CommunityToolkit.Mvvm.Input;
 using MsBox.Avalonia;
+using MsBox.Avalonia.Enums;
+using MsBox.Avalonia.Models;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
+using System.ComponentModel;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
 using System.Xml.Linq;
-using BattleChronicles.Views;
-using System.Collections.Specialized;
-using System.ComponentModel;
-using Avalonia.Controls;
-using System.Diagnostics;
-using CommunityToolkit.Mvvm.Input;
 
 namespace BattleChronicles.ViewModels
 {
     public partial class MainWindowViewModel : ViewModelBase
     {
+        private const string _version = "0.3.6 (x86)";
         private Window _mainWindow;
         public string TempSaveFile;
         
@@ -113,7 +116,28 @@ namespace BattleChronicles.ViewModels
             OnPropertyChanged(nameof(LastLogEntry));
             Debug.WriteLine(message);
         }
-
+        public async void AboutCommand()
+        {
+            var aboutDialog = MessageBoxManager.GetMessageBoxCustom(
+                new MsBox.Avalonia.Dto.MessageBoxCustomParams
+                {
+                    ButtonDefinitions = new List<ButtonDefinition>
+                    {
+                        new ButtonDefinition { Name = "Закрыть", }
+                    },
+                    ContentTitle = "О программе",
+                    ContentMessage = $"## Battle Chronicles\n\n" +
+                    $"*версия {_version}*\n\n" +
+                    $"**Battle Chronicles** - это бесплатный трекер инициативы для настольных ролевых игр.\n\n" +
+                    $"© Демиденко Н.О. (MinaSpero), 2026",
+                    WindowStartupLocation = WindowStartupLocation.CenterScreen,
+                    SizeToContent = SizeToContent.WidthAndHeight,
+                    MaxWidth = 500,
+                    Icon = Icon.None,
+                    Markdown = true,
+                });
+            await aboutDialog.ShowWindowDialogAsync(_mainWindow);
+        }
         public void ShowLogWindow()
         {
             if (_logWindow == null || !_logWindow.IsVisible)
@@ -315,6 +339,12 @@ namespace BattleChronicles.ViewModels
             CharactersList.Remove((CharacterItem)sender);
         }
 
+        private void characterCopy(object sender, EventArgs args)
+        {
+            saveSnapshotForUndo();
+            CharactersList.Add(new CharacterItem(sender as CharacterItem));
+        }
+
         /*private void writeTempSaveFile()
         {
             Debug.WriteLine($"Временный файл перезаписан.");
@@ -332,6 +362,7 @@ namespace BattleChronicles.ViewModels
                     //item.PropertyChanged += character_PropertyChanged;
                     item.QuickOperationStartEvent += characterHpChangeStarted;
                     item.QuickOperationFinishEvent += characterHpChangeFinighed;
+                    item.CopyCharacterItemEvent += characterCopy;
                 }
             }
 
@@ -344,6 +375,7 @@ namespace BattleChronicles.ViewModels
                     //item.PropertyChanged -= character_PropertyChanged;
                     item.QuickOperationStartEvent -= characterHpChangeStarted;
                     item.QuickOperationFinishEvent -= characterHpChangeFinighed;
+                    item.CopyCharacterItemEvent -= characterCopy;
                 }
             }
 
@@ -362,6 +394,7 @@ namespace BattleChronicles.ViewModels
         {
             AddLog(args.Message, args.Action);
         }
+
 
         // Система undo-redo
         private string createSnapshot()

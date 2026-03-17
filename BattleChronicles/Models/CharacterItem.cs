@@ -97,6 +97,7 @@ namespace BattleChronicles.Models
 
         public event EventHandler InitiativeChangedEvent;
         public event EventHandler DeleteCharacterItemEvent;
+        public event EventHandler CopyCharacterItemEvent;
         public event EventHandler QuickOperationStartEvent;
         public event EventHandler<CharacterActionEventArgs>? QuickOperationFinishEvent;
 
@@ -113,6 +114,22 @@ namespace BattleChronicles.Models
             Description = string.Empty;
             EditString = string.Empty;
             LastCalc = string.Empty;
+        }
+
+        public CharacterItem(CharacterItem item)
+        {
+            Name = item.Name;
+            Initiative = 0;
+            AC = item.AC;
+            HP = item.MaxHP;
+            MaxHP = item.MaxHP;
+            TempHP = 0;
+            IsHero = item.IsHero;
+            Note = string.Empty;
+            Description = item.Description;
+            EditString = string.Empty;
+            LastCalc = string.Empty;
+
         }
 
         public CharacterItem()
@@ -203,6 +220,11 @@ namespace BattleChronicles.Models
         public void Delete()
         {
             DeleteCharacterItemEvent?.Invoke(this, EventArgs.Empty);
+        }
+
+        public void Copy()
+        {
+            CopyCharacterItemEvent?.Invoke(this, EventArgs.Empty);
         }
 
         private int getIntFromEditAndClear()

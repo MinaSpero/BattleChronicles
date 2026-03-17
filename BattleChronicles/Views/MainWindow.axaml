@@ -6,11 +6,11 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d" d:DesignWidth="400" d:DesignHeight="500"
         Width="400" Height="500"
-        MinWidth="300" MinHeight="300"
+        MinWidth="380" MinHeight="300"
         x:Class="BattleChronicles.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Icon="/Assets/logo.ico"
-        Title="BattleChronicles v0.3.5"
+        Title="BattleChronicles"
         Background="#FF202020">
 
         <!-- This only sets the DataContext for the previewer in an IDE,
@@ -21,7 +21,8 @@
   
   
   <DockPanel LastChildFill="True">
-      <Menu DockPanel.Dock="Top" Height="20">
+      <Menu DockPanel.Dock="Top" Height="20"
+            Background="#202020">
 		  <MenuItem Header="Файл" FontSize="12">
               <MenuItem Header="Открыть..." 
                         Command="{Binding OpenParty}">
@@ -81,6 +82,10 @@
                               Data="{StaticResource tent_regular}"/>
                 </MenuItem.Icon>
               </MenuItem>
+          </MenuItem>
+          <MenuItem Header="?" FontSize="12">
+			  <MenuItem Header="О программе..."
+                        Command="{Binding AboutCommand}"/>
           </MenuItem>
       </Menu>
     <Grid DockPanel.Dock="Top" 
@@ -173,6 +178,7 @@
                   Data="{StaticResource folder_open_regular}"
                   Foreground="#2bbcff"/>
       </Button>-->
+      <!-- Добавить персонажа -->
       <Button HorizontalAlignment="Stretch"
               Margin="5"
               ToolTip.Tip="Добавить персонажа">
@@ -180,30 +186,43 @@
                   Data="{StaticResource add_circle_regular}"/>
         <Button.Flyout>
           <Flyout Placement="Top">
-            <Grid ColumnDefinitions="*, 2*"
-                  RowDefinitions="Auto, Auto, Auto, Auto, Auto"
+            <StackPanel Orientation="Vertical" 
                   Width="350">
-              <CheckBox Content="Герой" IsChecked="{Binding NewCharacterItem.IsHero}"
-                        Grid.Row="0" Grid.Column="0"/>
-              <TextBlock Text="Имя"
-                         Grid.Row="1" Grid.Column="0"/>
-              <TextBox Text="{Binding NewCharacterItem.Name}"
-                       Grid.Row="1" Grid.Column="1"/>
-              <TextBlock Text="ХП"
-                         Grid.Row="2" Grid.Column="0"/>
-              <NumericUpDown Value="{Binding NewCharacterItem.MaxHP, TargetNullValue='0', UpdateSourceTrigger=LostFocus}" 
-                             Minimum="0" Maximum="1000"
-                             Grid.Row="2" Grid.Column="1"/>
-              <TextBlock Text="КД"
-                         Grid.Row="3" Grid.Column="0"/>
-              <TextBox Text="{Binding NewCharacterItem.AC}"
-                       Grid.Row="3" Grid.Column="1"/>
+                  <CheckBox Content="Герой" 
+                            IsChecked="{Binding NewCharacterItem.IsHero}"
+                            Margin="5"/>
+                <Grid ColumnDefinitions="50, *"
+                      Margin="5">
+                  <TextBlock Text="Имя"
+                             Grid.Column="0"/>
+                  <TextBox Text="{Binding NewCharacterItem.Name}"
+                           Grid.Column="1"/>
+                </Grid>
+                <Grid ColumnDefinitions="50, *, 15, 50, *"
+                      Margin="5">
+					<PathIcon Height="40" Width="40" 
+                            Foreground="#70FFFFFF" 
+                            Data="{StaticResource heart_regular}" 
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Grid.Column="0"/>
+                    <NumericUpDown Value="{Binding NewCharacterItem.MaxHP, TargetNullValue='0', UpdateSourceTrigger=LostFocus}" 
+                                    Minimum="0" Maximum="1000"
+                                    Grid.Column="1"/>
+                    <PathIcon Height="40" Width="40" 
+                            Foreground="#70FFFFFF" 
+                            Data="{StaticResource shield_regular}" 
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Grid.Column="3"/>
+                    <TextBox Text="{Binding NewCharacterItem.AC}"
+                             Grid.Column="4"/>
+                </Grid>
               <Button Content="Добавить"
                       HorizontalAlignment="Stretch"
-                      Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2"
                       Margin="5"
                       Command="{Binding AddCharacter}"/>
-              </Grid>
+              </StackPanel>
           </Flyout>
         </Button.Flyout>   
       </Button>
@@ -247,23 +266,29 @@
               <!--Контекстное меню персонажа-->
               <Border.ContextMenu>
                 <ContextMenu>
-                  <MenuItem Header="Редактировать" Command="{Binding Edit}">
-                    <MenuItem.Icon>
-                      <PathIcon Height="20" Width="20" Foreground="White" Data="{StaticResource edit_regular}"/>
-                    </MenuItem.Icon>
-                  </MenuItem>
-                  <MenuItem Header="Вылечить" Command="{Binding HealFull}">
-					<MenuItem.Icon>
-                        <PathIcon Height="20" Width="20"
+                    <MenuItem Header="Редактировать" Command="{Binding Edit}">
+                        <MenuItem.Icon>
+                            <PathIcon Height="20" Width="20" Foreground="White" Data="{StaticResource edit_regular}"/>
+                        </MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="Дублировать" Command="{Binding Copy}">
+                        <MenuItem.Icon>
+                            <PathIcon Height="20" Width="20" Foreground="White" Data="{StaticResource save_copy_regular}"/>
+                        </MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="Вылечить" Command="{Binding HealFull}">
+			            <MenuItem.Icon>
+                            <PathIcon Height="20" Width="20"
                                 Foreground="LightGreen"
                                 Data="{StaticResource tent_regular}"/>  
-                    </MenuItem.Icon>
-                  </MenuItem>
-                  <MenuItem Header="Удалить" Command="{Binding Delete}">
-                    <MenuItem.Icon>
-                      <PathIcon Height="20" Width="20" Foreground="#FFFF5555" Data="{StaticResource delete_regular}"/>
-                    </MenuItem.Icon>
-                  </MenuItem>
+                        </MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="Удалить" Command="{Binding Delete}">
+                        <MenuItem.Icon>
+                            <PathIcon Height="20" Width="20" Foreground="#FFFF5555" Data="{StaticResource delete_regular}"/>
+                        </MenuItem.Icon>
+                    </MenuItem>
+
                 </ContextMenu>
               </Border.ContextMenu>
               <!--ПАНЕЛЬ ПЕРСОНАЖА-->
@@ -381,7 +406,7 @@
                       <StackPanel Orientation="Vertical"
                                   Width="200"
                                   Spacing="2">
-                        <TextBox Text="{Binding EditString, UpdateSourceTrigger=LostFocus}"
+                        <TextBox Text="{Binding EditString}"
                                  HorizontalAlignment="Stretch"/>
                         <Grid ColumnDefinitions="*, 2*, *">
                           <Button ToolTip.Tip="Лечение"
