@@ -23,7 +23,7 @@ namespace BattleChronicles
             {
                 // Avoid duplicate validations from both Avalonia and the CommunityToolkit. 
                 // More info: https://docs.avaloniaui.net/docs/guides/development-guides/data-validation#manage-validationplugins
-                DisableAvaloniaDataAnnotationValidation();
+                //DisableAvaloniaDataAnnotationValidation();
                 desktop.MainWindow = new MainWindow
                 {
                     DataContext = new MainWindowViewModel(),
@@ -34,7 +34,7 @@ namespace BattleChronicles
             base.OnFrameworkInitializationCompleted();
         }
 
-        private void DisableAvaloniaDataAnnotationValidation()
+        /*private void DisableAvaloniaDataAnnotationValidation()
         {
             // Get an array of plugins to remove
             var dataValidationPluginsToRemove =
@@ -45,6 +45,6 @@ namespace BattleChronicles
             {
                 BindingPlugins.DataValidators.Remove(plugin);
             }
-        }
+        }*/
     }
 }

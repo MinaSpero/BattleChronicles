@@ -1,0 +1,150 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="using:BattleChronicles.ViewModels"
+        xmlns:model="using:BattleChronicles.Models"
+        mc:Ignorable="d" d:DesignWidth="500" d:DesignHeight="500"
+        Width="500" Height="500"
+        MinWidth="380" MinHeight="300"
+        x:DataType="vm:CatalogViewModel"
+        x:Class="BattleChronicles.CatalogWindow"
+        Title="Справочник"
+        Background="#FF202020">
+  <DockPanel>
+    <Button DockPanel.Dock="Bottom" 
+            Margin="5" 
+            HorizontalAlignment="Stretch"
+            Command="{Binding AddToBattle}"
+            Background="#2E5939"
+            IsEnabled="{Binding SelectedCharacterItem, Converter={x:Static ObjectConverters.IsNotNull}}"
+            Height="45">
+      <Button.Styles>
+        <Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+          <Setter Property="Background" Value="#1B3E24" />
+        </Style>
+      </Button.Styles>
+      <StackPanel Orientation="Horizontal">
+        <TextBlock Text="Добавить в бой:" Margin="0 0 20 0"/>
+        <TextBlock Text="{Binding SelectedCharacterItem.Name}" FontWeight="Bold" TextWrapping="Wrap"/>
+      </StackPanel>
+    </Button>
+    <TextBox Text="{Binding SearchText}"
+             DockPanel.Dock="Top"
+             HorizontalAlignment="Stretch"
+             PlaceholderText="Начните вводить для поиска..."/>
+    <ListBox ItemsSource="{Binding FilteredCatalog}"
+             SelectedItem="{Binding SelectedCharacterItem}"
+             Background="Transparent"
+             Margin="10 5">
+      <ListBox.ItemsPanel>
+        <ItemsPanelTemplate>
+          <StackPanel Orientation="Vertical" Background="#FF202020"/>
+        </ItemsPanelTemplate>
+      </ListBox.ItemsPanel>
+      <ListBox.Styles>
+        <Style Selector="ListBoxItem">
+          <Setter Property="Padding" Value="2"/>
+          <Setter Property="CornerRadius" Value="10"/>
+        </Style>
+        <Style Selector="Border">
+          <Setter Property="Background" Value="#CC565656"/>
+        </Style>
+        <!-- Герои -->
+        <Style Selector="TextBlock.hero">
+          <Setter Property="Foreground" Value="#FFdbbc7f"/>
+        </Style>
+      </ListBox.Styles>
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="model:CharacterItem">
+          <Border CornerRadius="8"
+                  Margin="2" Padding="5"
+                  Classes.hero="{Binding IsHero}">
+            <!--Контекстное меню персонажа-->
+            <Border.ContextMenu>
+              <ContextMenu>
+                <MenuItem Header="Редактировать" Command="{Binding EditSimple}">
+                  <MenuItem.Icon>
+                    <PathIcon Height="20" Width="20" Foreground="White" Data="{StaticResource edit_regular}"/>
+                  </MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="Дублировать" Command="{Binding Copy}">
+                  <MenuItem.Icon>
+                    <PathIcon Height="20" Width="20" Foreground="White" Data="{StaticResource save_copy_regular}"/>
+                  </MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="Удалить" Command="{Binding Delete}">
+                  <MenuItem.Icon>
+                    <PathIcon Height="20" Width="20" Foreground="#FFFF5555" Data="{StaticResource delete_regular}"/>
+                  </MenuItem.Icon>
+                </MenuItem>
+              </ContextMenu>
+            </Border.ContextMenu>
+            <!--ПАНЕЛЬ ПЕРСОНАЖА-->
+            <Grid ColumnDefinitions="Auto, *, 50, Auto" RowDefinitions="Auto">
+              <!--КД-->
+              <Grid Grid.Column="0" Grid.Row="1"
+                    Margin="5"
+                    IsVisible="{Binding AC, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                <PathIcon Height="30" Width="40"
+                          Foreground="#80C1A46B"
+                          Data="{StaticResource shield_regular}"
+                          HorizontalAlignment="Center"
+                          VerticalAlignment="Center"/>
+                <Viewbox Stretch="Uniform"
+                          HorizontalAlignment="Center"
+                          VerticalAlignment="Center"
+                          Height="20" Width="22">
+                  <TextBlock Text="{Binding AC}"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center" />
+                </Viewbox>
+              </Grid>
+              <!--Имя-->
+              <StackPanel Orientation="Vertical"
+                          Grid.Column="1"
+                          VerticalAlignment="Center" MaxHeight="60">
+                <TextBlock Classes.hero="{Binding IsHero}"
+                         Text="{Binding Name}"
+                         HorizontalAlignment="Center"
+                         TextWrapping="Wrap"/>
+              </StackPanel>
+              <!--Доп инфо - всплывающий текст-->
+              <PathIcon Grid.Column="2"
+                        IsVisible="{Binding Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                        Height="20"
+                        Foreground="#90FFFFFF"
+                        Data="{StaticResource notepad_regular}">
+                <ToolTip.Tip>
+                  <Border Background="Transparent" Padding="5">
+                    <TextBlock Text="{Binding Description}"
+                               FontFamily="Consolas, Courier New, monospace"/>
+                  </Border>
+                </ToolTip.Tip>
+              </PathIcon>
+              <!--Здоровье персонажа-->
+              <Grid Grid.Column="3"
+                    Margin="5 0" 
+                    IsVisible="{Binding MaxHP, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                <PathIcon Height="40" Width="40"
+                          Foreground="#8090EE90"
+                          Data="{StaticResource heart_regular}"
+                          HorizontalAlignment="Center"
+                          VerticalAlignment="Center"/>
+                <Viewbox Stretch="Uniform"
+                          HorizontalAlignment="Center"
+                          VerticalAlignment="Center"
+                          Height="20" Width="22"
+                          Margin="0 -5 0 0">
+                  <TextBlock Text="{Binding MaxHP}"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"/>
+                </Viewbox>
+              </Grid>
+            </Grid>
+          </Border>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+  </DockPanel>
+</Window>

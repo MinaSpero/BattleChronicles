@@ -1,0 +1,72 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="using:BattleChronicles.ViewModels"
+        xmlns:model="using:BattleChronicles.Models"
+        mc:Ignorable="d" d:DesignWidth="600" d:DesignHeight="500"
+        Width="600" Height="500"
+        x:Class="BattleChronicles.EditCharacterSimpleWindow"
+        x:DataType="model:CharacterItem"
+        Title="Редактировать персонажа"
+        Background="#FF202020">
+  <Grid RowDefinitions="Auto, Auto, Auto, Auto, *"
+        ColumnDefinitions="150, *"
+        Margin="10"
+        ScrollViewer.VerticalScrollBarVisibility="Auto">
+    <TextBlock Text="Имя"
+               Grid.Row="0"
+               Grid.Column="0"/>
+    <TextBox Text="{Binding Name, UpdateSourceTrigger=LostFocus}"
+             Grid.Row="0"
+             Grid.Column="1"/>
+    <TextBlock Text="Герой"
+               Grid.Row="1"
+               Grid.Column="0"/>
+    <CheckBox IsChecked="{Binding IsHero, UpdateSourceTrigger=LostFocus}"
+              Grid.Row="1"
+              Grid.Column="1"/>
+    <TextBlock Text="Здоровье (макс)"
+               Grid.Row="2"
+               Grid.Column="0"/>
+    <NumericUpDown Value="{Binding MaxHP, TargetNullValue='0', UpdateSourceTrigger=LostFocus}"
+                   Grid.Row="2"
+                   Grid.Column="1"
+                   Minimum="0"
+                   Maximum="1000"/>
+    <TextBlock Text="КД"
+               Grid.Row="3"
+               Grid.Column="0"/>
+    <TextBox Text="{Binding AC, UpdateSourceTrigger=LostFocus}"
+             Grid.Row="3"
+             Grid.Column="1"/>
+    <TextBlock Text="Описание"
+               Grid.Row="4"
+               Grid.Column="0"/>
+    <TextBox Text="{Binding Description, UpdateSourceTrigger=LostFocus}"
+             Grid.Row="4"
+             Grid.Column="1"
+             x:Name="StatsBox"
+             VerticalAlignment="Stretch"
+             VerticalContentAlignment="Top"
+             AcceptsReturn="True"
+             TextWrapping="Wrap"
+             FontFamily="Consolas, Courier New, monospace"
+             ScrollViewer.VerticalScrollBarVisibility="Auto">
+      <TextBox.ContextMenu>
+        <ContextMenu>
+          <MenuItem Header="Форматировать статы"
+                    Command="{Binding FormatSelectedStats}"
+                    CommandParameter="{Binding #StatsBox}"/>
+          <Separator/>
+          <MenuItem Header="ПРОПИСНЫЕ"
+                    Command="{Binding FormatSelectedToUpper}"
+                    CommandParameter="{Binding #StatsBox}"/>
+          <MenuItem Header="строчные"
+                    Command="{Binding FormatSelectedToLower}"
+                    CommandParameter="{Binding #StatsBox}"/>
+        </ContextMenu>
+      </TextBox.ContextMenu>
+    </TextBox>
+  </Grid>
+</Window>

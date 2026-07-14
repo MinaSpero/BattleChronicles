@@ -98,6 +98,7 @@ namespace BattleChronicles.Models
         public event EventHandler InitiativeChangedEvent;
         public event EventHandler DeleteCharacterItemEvent;
         public event EventHandler CopyCharacterItemEvent;
+        public event EventHandler SaveToCatalogCharacterItemEvent;
         public event EventHandler QuickOperationStartEvent;
         public event EventHandler<CharacterActionEventArgs>? QuickOperationFinishEvent;
 
@@ -216,7 +217,16 @@ namespace BattleChronicles.Models
             };
             editCharacter.Show();
         }
-        
+        public void EditSimple()
+        {
+            Window editCharacterSimple = new EditCharacterSimpleWindow()
+            {
+                DataContext = this,
+                WindowStartupLocation = WindowStartupLocation.CenterScreen
+            };
+            editCharacterSimple.Show();
+        }
+
         public void Delete()
         {
             DeleteCharacterItemEvent?.Invoke(this, EventArgs.Empty);
@@ -338,6 +348,11 @@ namespace BattleChronicles.Models
             {
                 textBox.Text = formatted;
             }
+        }
+    
+        public void SaveToCatalog()
+        {
+            SaveToCatalogCharacterItemEvent?.Invoke(this, EventArgs.Empty);
         }
     }
 }

@@ -25,7 +25,7 @@ namespace BattleChronicles.ViewModels
 {
     public partial class MainWindowViewModel : ViewModelBase
     {
-        private const string _version = "0.3.6 (x86)";
+        private const string _version = "0.4.0 (x86)";
         private Window _mainWindow;
         public string TempSaveFile;
         
@@ -38,6 +38,8 @@ namespace BattleChronicles.ViewModels
         }
         public string LastLogEntry => BattleLog.LastOrDefault()?.Message ?? "·•••【 Добро пожаловать в Battle Chronicles! 】•••·";
         private BattleLogWindow? _logWindow;
+        private CatalogWindow? _catalogWindow;
+        private CatalogViewModel _catalogViewModel;
 
         // список персонажей
         private ObservableCollection<CharacterItem> _charactersList;
@@ -84,6 +86,18 @@ namespace BattleChronicles.ViewModels
 
             UndoCommand = new RelayCommand(Undo, () => _undoStack.Count > 0);
             RedoCommand = new RelayCommand(Redo, () => _redoStack.Count > 0);
+
+            _catalogViewModel = new CatalogViewModel();
+            _catalogViewModel.AddSelectedToBattleEvent += _catalogViewModel_AddSelectedToBattleEvent;
+        }
+
+        private void _catalogViewModel_AddSelectedToBattleEvent(object? sender, EventArgs e)
+        {
+            if (sender is not null && sender is CharacterItem)
+            {
+                saveSnapshotForUndo();
+                CharactersList.Add(new CharacterItem((CharacterItem)sender));
+            }
         }
 
         public async Task CheckCorrectLastExitAsync(Window owner)
@@ -126,15 +140,19 @@ namespace BattleChronicles.ViewModels
                         new ButtonDefinition { Name = "Закрыть", }
                     },
                     ContentTitle = "О программе",
-                    ContentMessage = $"## Battle Chronicles\n\n" +
+                    /*ContentMessage = $"## Battle Chronicles\n\n" +
                     $"*версия {_version}*\n\n" +
                     $"**Battle Chronicles** - это бесплатный трекер инициативы для настольных ролевых игр.\n\n" +
+                    $"© Демиденко Н.О. (MinaSpero), 2026",*/
+                    ContentMessage = $"Battle Chronicles\n\n" +
+                    $"версия {_version}\n\n" +
+                    $"Battle Chronicles - это бесплатный трекер инициативы для настольных ролевых игр.\n\n" +
                     $"© Демиденко Н.О. (MinaSpero), 2026",
                     WindowStartupLocation = WindowStartupLocation.CenterScreen,
                     SizeToContent = SizeToContent.WidthAndHeight,
                     MaxWidth = 500,
                     Icon = Icon.None,
-                    Markdown = true,
+                    //Markdown = true,
                 });
             await aboutDialog.ShowWindowDialogAsync(_mainWindow);
         }
@@ -153,6 +171,24 @@ namespace BattleChronicles.ViewModels
             else
             {
                 _logWindow.Activate();
+            }
+        }
+
+        public void ShowCatalogWindow()
+        {
+            if (_catalogWindow == null || !_catalogWindow.IsVisible)
+            {
+                _catalogWindow = new CatalogWindow
+                {
+                    DataContext = _catalogViewModel
+                };
+                _catalogWindow.Closed += (_, _) => _catalogWindow = null;
+                _catalogWindow.WindowStartupLocation = WindowStartupLocation.CenterScreen;
+                _catalogWindow.Show();
+            }
+            else
+            {
+                _catalogWindow.Activate();
             }
         }
 
@@ -345,6 +381,17 @@ namespace BattleChronicles.ViewModels
             CharactersList.Add(new CharacterItem(sender as CharacterItem));
         }
 
+        private void characterSaveToCatalog(object sender, EventArgs args)
+        {
+            _catalogViewModel.AddToCatalog(sender as CharacterItem);
+            var msg = MessageBoxManager.GetMessageBoxStandard(
+                        "Успех!",
+                        "Персонаж сохранен в справочнике",
+                        ButtonEnum.Ok,
+                        Icon.Success);
+            var res = msg.ShowWindowDialogAsync(_mainWindow);
+        }
+
         /*private void writeTempSaveFile()
         {
             Debug.WriteLine($"Временный файл перезаписан.");
@@ -363,6 +410,7 @@ namespace BattleChronicles.ViewModels
                     item.QuickOperationStartEvent += characterHpChangeStarted;
                     item.QuickOperationFinishEvent += characterHpChangeFinighed;
                     item.CopyCharacterItemEvent += characterCopy;
+                    item.SaveToCatalogCharacterItemEvent += characterSaveToCatalog;
                 }
             }
 
@@ -376,6 +424,7 @@ namespace BattleChronicles.ViewModels
                     item.QuickOperationStartEvent -= characterHpChangeStarted;
                     item.QuickOperationFinishEvent -= characterHpChangeFinighed;
                     item.CopyCharacterItemEvent -= characterCopy;
+                    item.SaveToCatalogCharacterItemEvent -= characterSaveToCatalog;
                 }
             }
 

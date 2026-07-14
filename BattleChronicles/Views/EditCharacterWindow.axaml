@@ -4,70 +4,70 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="using:BattleChronicles.ViewModels"
         xmlns:model="using:BattleChronicles.Models"
-        mc:Ignorable="d" d:DesignWidth="500" d:DesignHeight="400"
-        Width="500" Height="400"
+        mc:Ignorable="d" d:DesignWidth="600" d:DesignHeight="500"
+        Width="600" Height="500"
         x:Class="BattleChronicles.EditCharacterWindow"
         x:DataType="model:CharacterItem"
         Title="Редактировать персонажа"
         Background="#FF202020">
-  <Grid RowDefinitions="Auto, Auto, Auto, Auto, Auto, Auto, Auto, *"
-        ColumnDefinitions="*, 2*"
+  <Grid RowDefinitions="Auto, Auto, Auto, Auto, Auto, Auto, Auto, Auto, *"
+        ColumnDefinitions="170, *"
         Margin="10"
         ScrollViewer.VerticalScrollBarVisibility="Auto">
     <TextBlock Text="Имя"
-               Grid.Row="0"
-               Grid.Column="0"/>
-    <TextBox Text="{Binding Name, UpdateSourceTrigger=LostFocus}"
-             Grid.Row="0"
-             Grid.Column="1"/>
-    <TextBlock Text="Герой"
                Grid.Row="1"
                Grid.Column="0"/>
-    <CheckBox IsChecked="{Binding IsHero, UpdateSourceTrigger=LostFocus}"
-              Grid.Row="1"
-              Grid.Column="1"/>
-    <TextBlock Text="Примечание"
+    <TextBox Text="{Binding Name, UpdateSourceTrigger=LostFocus}"
+             Grid.Row="1"
+             Grid.Column="1"/>
+    <TextBlock Text="Герой"
                Grid.Row="2"
                Grid.Column="0"/>
+    <CheckBox IsChecked="{Binding IsHero, UpdateSourceTrigger=LostFocus}"
+              Grid.Row="2"
+              Grid.Column="1"/>
+    <TextBlock Text="Примечание"
+               Grid.Row="3"
+               Grid.Column="0"/>
     <TextBox Text="{Binding Note, UpdateSourceTrigger=LostFocus}"
-             Grid.Row="2"
+             Grid.Row="3"
              Grid.Column="1"
              Margin="0 0 0 20"/>
     <TextBlock Text="Здоровье (макс)"
-               Grid.Row="3"
+               Grid.Row="4"
                Grid.Column="0"/>
     <NumericUpDown Value="{Binding MaxHP, TargetNullValue='0', UpdateSourceTrigger=LostFocus}"
-                   Grid.Row="3"
+                   Grid.Row="4"
                    Grid.Column="1"
                    Minimum="0"
                    Maximum="1000"/>
     <TextBlock Text="Здоровье (текущее)"
-               Grid.Row="4"
+               Grid.Row="5"
                Grid.Column="0"/>
     <NumericUpDown Value="{Binding HP, TargetNullValue='0', UpdateSourceTrigger=LostFocus}"
-                   Grid.Row="4"
+                   Grid.Row="5"
                    Grid.Column="1"
                    Minimum="0"
                    Maximum="{Binding MaxHP}"/>
     <TextBlock Text="Здоровье (временное)"
-               Grid.Row="5"
+               Grid.Row="6"
                Grid.Column="0"/>
     <NumericUpDown Value="{Binding TempHP, TargetNullValue='0', UpdateSourceTrigger=LostFocus}"
-                   Grid.Row="5"
+                   Grid.Row="6"
                    Grid.Column="1"
                    Minimum="0"
                    Maximum="1000"/>
     <TextBlock Text="КД"
-               Grid.Row="6"
-               Grid.Column="0"/>
-    <TextBox Text="{Binding AC, UpdateSourceTrigger=LostFocus}"
-             Grid.Row="6"
-             Grid.Column="1"/>
-    <TextBlock Text="Описание"
                Grid.Row="7"
                Grid.Column="0"/>
-    <TextBox Text="{Binding Description, UpdateSourceTrigger=LostFocus}"
+    <TextBox Text="{Binding AC, UpdateSourceTrigger=LostFocus}"
              Grid.Row="7"
+             Grid.Column="1"/>
+    <TextBlock Text="Описание"
+               Grid.Row="8"
+               Grid.Column="0"/>
+    <TextBox Text="{Binding Description, UpdateSourceTrigger=LostFocus}"
+             Grid.Row="8"
              Grid.Column="1"
              x:Name="StatsBox"
              VerticalAlignment="Stretch"
@@ -76,20 +76,34 @@
              TextWrapping="Wrap"
              FontFamily="Consolas, Courier New, monospace"
              ScrollViewer.VerticalScrollBarVisibility="Auto">
-        <TextBox.ContextMenu>
+      <TextBox.ContextMenu>
         <ContextMenu>
-            <MenuItem Header="Форматировать статы"
-                      Command="{Binding FormatSelectedStats}"
-                      CommandParameter="{Binding #StatsBox}"/>
-            <Separator/>
-            <MenuItem Header="ПРОПИСНЫЕ"
-                      Command="{Binding FormatSelectedToUpper}"
-                      CommandParameter="{Binding #StatsBox}"/>
-            <MenuItem Header="строчные"
-                      Command="{Binding FormatSelectedToLower}"
-                      CommandParameter="{Binding #StatsBox}"/>
+          <MenuItem Header="Форматировать статы"
+                    Command="{Binding FormatSelectedStats}"
+                    CommandParameter="{Binding #StatsBox}"/>
+          <Separator/>
+          <MenuItem Header="ПРОПИСНЫЕ"
+                    Command="{Binding FormatSelectedToUpper}"
+                    CommandParameter="{Binding #StatsBox}"/>
+          <MenuItem Header="строчные"
+                    Command="{Binding FormatSelectedToLower}"
+                    CommandParameter="{Binding #StatsBox}"/>
         </ContextMenu>
-    </TextBox.ContextMenu>
+      </TextBox.ContextMenu>
     </TextBox>
+    <Button Grid.Row="0"
+            Grid.Column="1"
+            HorizontalAlignment="Right"
+            Height="35"
+            Margin="0 0 0 10"
+            Command="{Binding SaveToCatalog}">
+      <StackPanel Orientation="Horizontal">
+        <PathIcon Height="20" Width="20"
+                  Foreground="#2bbcff"
+                  Data="{StaticResource book_add_regular}" />
+        <TextBlock Text="Добавить в справочник"
+                   Margin="10 0 0 0"/>
+      </StackPanel>
+    </Button>
   </Grid>
 </Window>
